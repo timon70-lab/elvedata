@@ -585,11 +585,11 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
 <div id="fsStack" role="toolbar" aria-label="Kartknapper">
   <button type="button" class="fs-rund" id="fsSUt" onclick="toggleMapFullscreen()" title="Avslutt fullskjerm" aria-label="Avslutt fullskjerm">✕</button>
   <button type="button" class="fs-rund" id="fsSPos" onclick="fsTrykk('#map .kart-knapp:not(.knapp-desinf)')" title="Hvor er jeg?" aria-label="Hvor er jeg?">📍</button>
-  <div class="fs-lag"><button type="button" class="fs-rund" id="fsSLag" onclick="fsLagMeny(event)" title="Bakgrunnskart" aria-label="Velg bakgrunnskart" aria-expanded="false">🗺️</button><div class="fs-lag-meny" id="fsLagMeny"></div></div>
-  <button type="button" class="fs-rund" id="fsSP" onclick="settParkering(!_visParkering)" title="Vis parkering" aria-label="Vis parkering"><span class="fs-p">P</span></button>
-  <button type="button" class="fs-rund" id="fsSDesinf" onclick="fsTrykk('#map .knapp-desinf')" title="Nærmeste desinfeksjonspost" aria-label="Nærmeste desinfeksjonspost"></button>
   <button type="button" class="fs-rund" id="fsSInn" onclick="map.zoomIn()" title="Zoom inn" aria-label="Zoom inn">+</button>
   <button type="button" class="fs-rund" id="fsSUt2" onclick="map.zoomOut()" title="Zoom ut" aria-label="Zoom ut">−</button>
+  <button type="button" class="fs-rund" id="fsSDesinf" onclick="fsTrykk('#map .knapp-desinf')" title="Nærmeste desinfeksjonspost" aria-label="Nærmeste desinfeksjonspost"></button>
+  <button type="button" class="fs-rund" id="fsSP" onclick="settParkering(!_visParkering)" title="Vis parkering" aria-label="Vis parkering"><span class="fs-p">P</span></button>
+  <div class="fs-lag"><button type="button" class="fs-rund" id="fsSLag" onclick="fsLagMeny(event)" title="Bakgrunnskart" aria-label="Velg bakgrunnskart" aria-expanded="false">🗺️</button><div class="fs-lag-meny" id="fsLagMeny"></div></div>
 </div>
 <div id="fsTips" class="fs-tips" role="status" aria-live="polite"></div>
 <button id="fsExitBtn" onclick="toggleMapFullscreen()" title="Avslutt fullskjerm">✕ Avslutt fullskjerm</button>
@@ -3547,7 +3547,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.094</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.095</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
