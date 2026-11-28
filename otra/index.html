@@ -401,6 +401,59 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
   /* «Esc lukker fullskjerm» gir ingen mening uten tastatur, og lå oppå soneinfo */
   #mapFs.fs-on #fsHint { display:none; }
 }
+/* ===== Fullskjerm på mobil: styres med én hånd =====
+   Alt som trykkes ligger nederst på tommelsiden: knappestolpen langs kanten og
+   vannføringen i en linje nederst (med ◀ ▶). Det som bare leses (zoomnivå og
+   tegnforklaring) ligger øverst. ✋ speiler alt til venstre side (.fs-venstre),
+   og valget huskes. Leaflets egne knapper skjules her; stolpen trykker på dem. */
+#fsStack, #fsCtrlBox .fs-hand, #fsCtrlBox .fs-vf, #fsTips { display:none; }
+.fs-rund { width:44px; height:44px; box-sizing:border-box; border-radius:50%; background:#fff; color:#1a202c; border:1px solid rgba(0,0,0,0.12); box-shadow:0 2px 8px rgba(0,0,0,0.3); padding:0; display:flex; align-items:center; justify-content:center; font:700 1.25rem/1 'Segoe UI',sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.fs-rund:active { background:#e2e8f0; }
+.fs-rund:focus-visible { outline:2px solid #3182ce; outline-offset:2px; }
+.fs-rund.aktiv { background:#2b6cb0; color:#fff; }
+.fs-rund.venter { opacity:.55; }
+.fs-rund .fs-p { box-sizing:border-box; width:24px; height:24px; border-radius:5px; display:flex; align-items:center; justify-content:center; font:800 13px/1 'Segoe UI',sans-serif; color:#fff; background:#a0aec0; position:relative; }
+.fs-rund.aktiv .fs-p { background:#fff; color:#2b6cb0; }
+.fs-rund:not(.aktiv) .fs-p::after { content:''; position:absolute; width:28px; height:2px; background:#4a5568; transform:rotate(-45deg); }
+.fs-lag { position:relative; }
+.fs-lag-meny { display:none; position:absolute; right:52px; bottom:0; flex-direction:column; gap:4px; background:#fff; border-radius:12px; padding:6px; box-shadow:0 4px 18px rgba(0,0,0,0.3); }
+.fs-lag-meny.open { display:flex; }
+.fs-lag-meny button { min-width:96px; min-height:40px; border:none; border-radius:8px; background:#f1f5f9; color:#1a202c; font:600 0.8rem 'Segoe UI',sans-serif; cursor:pointer; text-align:left; padding:0 12px; }
+.fs-lag-meny button.on { background:#276749; color:#fff; }
+.fs-lag-meny button:disabled { opacity:.4; }
+.fs-tips { position:absolute; left:50%; top:52px; transform:translateX(-50%); z-index:9700; width:max-content; max-width:calc(100% - 40px); background:rgba(15,45,74,0.94); color:#fff; font-size:0.74rem; line-height:1.4; padding:8px 12px; border-radius:10px; text-align:center; pointer-events:none; }
+@media (max-width: 520px) {
+  #mapFs.fs-on { --fs-bar-h: 64px; }
+  #mapFs.fs-on .leaflet-control-zoom, #mapFs.fs-on .kart-knapp, #mapFs.fs-on .bl-box, #mapFs.fs-on #fsExitBtn { display:none !important; }
+  /* Tegnforklaringen leses bare: opp under zoomnivået */
+  #mapFs.fs-on .leaflet-bottom.leaflet-left { top:26px; bottom:auto; margin-bottom:0; }
+  #mapFs.fs-on .leaflet-bottom.leaflet-left .leaflet-control { margin-bottom:0; margin-top:0; }
+  /* Bunnlinja: ✋ | vannføring | ◀ ▶ (speilet: ◀ ▶ | vannføring | ✋), bildefilteret under */
+  #mapFs.fs-on #fsCtrlBox { display:grid; grid-template-columns:44px minmax(0,1fr) 44px 44px; grid-template-areas:"hand vf ned opp" "chip chip chip chip"; align-items:center; column-gap:6px; row-gap:6px;
+    top:auto; bottom:22px; left:8px; right:8px; width:auto; max-width:none; padding:8px; border-radius:14px; }
+  #mapFs.fs-on.fs-venstre #fsCtrlBox { grid-template-columns:44px 44px minmax(0,1fr) 44px; grid-template-areas:"ned opp vf hand" "chip chip chip chip"; }
+  #mapFs.fs-on #fsCtrlBox .fs-hand { display:flex; grid-area:hand; font-size:1.15rem; box-shadow:none; background:#f1f5f9; }
+  #mapFs.fs-on.fs-venstre #fsCtrlBox .fs-hand { transform:scaleX(-1); }
+  #mapFs.fs-on #fsCtrlBox .fs-vf { display:flex; box-shadow:none; background:#276749; color:#fff; font-size:1.6rem; }
+  #mapFs.fs-on #fsCtrlBox .fs-vf:active { background:#22543d; }
+  #mapFs.fs-on #fsCtrlBox .fs-vf:disabled { opacity:.35; }
+  #mapFs.fs-on #fsCtrlBox #fsVfNed { grid-area:ned; }
+  #mapFs.fs-on #fsCtrlBox #fsVfOpp { grid-area:opp; }
+  #mapFs.fs-on #fsCtrlBox #flowCtrlRow { grid-area:vf; flex-direction:column; align-items:stretch; gap:2px; }
+  #mapFs.fs-on #fsCtrlBox #flowCtrlRow .ctrl-val { font-size:0.72rem; text-align:center; order:-1; }
+  #mapFs.fs-on.fs-venstre #fsCtrlBox #flowCtrlRow .ctrl-val { text-align:center; }
+  #mapFs.fs-on #fsCtrlBox #flowChip { grid-area:chip; justify-self:center; }
+  /* Knappestolpen langs tommelsiden, rett over bunnlinja */
+  #mapFs.fs-on #fsStack { display:flex; flex-direction:column; gap:8px; position:absolute; right:8px; bottom:calc(22px + var(--fs-bar-h) + 10px); z-index:9600; }
+  #mapFs.fs-on.fs-venstre #fsStack { right:auto; left:8px; }
+  #mapFs.fs-on.fs-venstre .fs-lag-meny { right:auto; left:52px; }
+  #mapFs.fs-on #fsTips { display:block; }
+  #mapFs.fs-on #fsTips:empty { display:none; }
+  /* Soneinfo og bilder ved siden av stolpen og over bunnlinja, så knappene alltid kan nås */
+  #mapFs.fs-on #zoneInfoPanel { left:8px; right:60px; bottom:calc(22px + var(--fs-bar-h) + 8px); max-height:min(calc(42vh + 62px), calc(100% - 22px - var(--fs-bar-h) - 60px)); }
+  #mapFs.fs-on #photoPanel { left:8px; right:60px; width:auto; max-width:none; bottom:calc(22px + var(--fs-bar-h) + 8px); max-height:calc(100% - 22px - var(--fs-bar-h) - 60px); }
+  #mapFs.fs-on.fs-venstre #zoneInfoPanel, #mapFs.fs-on.fs-venstre #photoPanel { left:60px; right:8px; }
+}
 /* Mobil: lite kartplass - kontrollene nærmere kanten, mindre kartlagvelger, tettere knapper */
 @media (max-width: 520px) {
   #map .leaflet-left .leaflet-control { margin-left:5px; }
@@ -522,7 +575,17 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
   </div>
   <div id="map"></div>
 </div>
-<div id="fsCtrlBox"></div>
+<div id="fsCtrlBox"><button type="button" id="fsHand" class="fs-rund fs-hand" onclick="fsByttHaand()" title="Flytt knappene til den andre siden" aria-label="Flytt knappene til den andre siden">✋</button><button type="button" id="fsVfNed" class="fs-rund fs-vf" onclick="fsVfSteg(-1)" title="Lavere vannføring" aria-label="Lavere vannføring">‹</button><button type="button" id="fsVfOpp" class="fs-rund fs-vf" onclick="fsVfSteg(1)" title="Høyere vannføring" aria-label="Høyere vannføring">›</button></div>
+<div id="fsStack" role="toolbar" aria-label="Kartknapper">
+  <button type="button" class="fs-rund" id="fsSUt" onclick="toggleMapFullscreen()" title="Avslutt fullskjerm" aria-label="Avslutt fullskjerm">✕</button>
+  <button type="button" class="fs-rund" id="fsSPos" onclick="fsTrykk('#map .kart-knapp:not(.knapp-desinf)')" title="Hvor er jeg?" aria-label="Hvor er jeg?">📍</button>
+  <div class="fs-lag"><button type="button" class="fs-rund" id="fsSLag" onclick="fsLagMeny(event)" title="Bakgrunnskart" aria-label="Velg bakgrunnskart" aria-expanded="false">🗺️</button><div class="fs-lag-meny" id="fsLagMeny"></div></div>
+  <button type="button" class="fs-rund" id="fsSP" onclick="settParkering(!_visParkering)" title="Vis parkering" aria-label="Vis parkering"><span class="fs-p">P</span></button>
+  <button type="button" class="fs-rund" id="fsSDesinf" onclick="fsTrykk('#map .knapp-desinf')" title="Nærmeste desinfeksjonspost" aria-label="Nærmeste desinfeksjonspost"></button>
+  <button type="button" class="fs-rund" id="fsSInn" onclick="map.zoomIn()" title="Zoom inn" aria-label="Zoom inn">+</button>
+  <button type="button" class="fs-rund" id="fsSUt2" onclick="map.zoomOut()" title="Zoom ut" aria-label="Zoom ut">−</button>
+</div>
+<div id="fsTips" class="fs-tips" role="status" aria-live="polite"></div>
 <button id="fsExitBtn" onclick="toggleMapFullscreen()" title="Avslutt fullskjerm">✕ Avslutt fullskjerm</button>
 <div id="fsHint">Esc lukker fullskjerm</div>
 </div>
@@ -1888,6 +1951,7 @@ function oppdaterPTog() {
   b.setAttribute('aria-pressed', _visParkering ? 'true' : 'false');
   b.title = _visParkering ? 'Skjul parkering' : 'Vis parkering';
   b.setAttribute('aria-label', b.title);
+  if (typeof fsSynkStolpe === 'function') fsSynkStolpe();
 }
 function settParkering(on) {
   _visParkering = !!on;
@@ -2521,7 +2585,7 @@ function holdSynlig(latlng) {
   const p = map.latLngToContainerPoint(latlng);
   let dx = 0, dy = 0;
   if (p.x < inn.venstre + luft) dx = p.x - (inn.venstre + luft);
-  else if (p.x > str.x - luft) dx = p.x - (str.x - luft);
+  else if (p.x > str.x - inn.hoyre - luft) dx = p.x - (str.x - inn.hoyre - luft);
   if (p.y < luft) dy = p.y - luft;
   else if (p.y > str.y - inn.bunn - luft) dy = p.y - (str.y - inn.bunn - luft);
   if (dx || dy) map.panBy([dx, dy], { animate: true, duration: 0.4 });
@@ -2532,9 +2596,19 @@ function holdSynlig(latlng) {
 // Et panel som spenner over det meste av bredden (mobil) regnes som dekke
 // nederst; et smalt panel til venstre (soneinfo på PC) som dekke til venstre.
 function kartInnrykk() {
-  const inn = { venstre: 0, bunn: 0 };
+  const inn = { venstre: 0, bunn: 0, hoyre: 0 };
   if (!_mapFsOn) return inn;
   const m = document.getElementById('map').getBoundingClientRect();
+  // Mobil: bunnlinja nederst og knappestolpen langs den ene kanten
+  if (fsErMobil()) {
+    const bar = document.getElementById('fsCtrlBox').getBoundingClientRect();
+    if (bar.height) inn.bunn = Math.max(inn.bunn, m.bottom - bar.top);
+    const stolpe = document.getElementById('fsStack').getBoundingClientRect();
+    if (stolpe.width) {
+      if (stolpe.left < m.left + m.width / 2) inn.venstre = Math.max(inn.venstre, stolpe.right - m.left);
+      else inn.hoyre = Math.max(inn.hoyre, m.right - stolpe.left);
+    }
+  }
   ['zoneInfoPanel', 'photoPanel'].forEach(id => {
     const el = document.getElementById(id);
     if (!el || !el.classList.contains('visible')) return;
@@ -2545,6 +2619,7 @@ function kartInnrykk() {
   // Er nesten hele kartet dekket, gir det ingen mening å skyve fokus.
   if (m.height - inn.bunn < 80) inn.bunn = 0;
   if (m.width - inn.venstre < 160) inn.venstre = 0;
+  if (m.width - inn.venstre - inn.hoyre < 160) inn.hoyre = 0;
   return inn;
 }
 
@@ -2552,16 +2627,16 @@ function zoomTilSone(zone, animer = true) {
   const inn = kartInnrykk();
   const zc = ZONE_COORDS[zone];
   if (zonePolys[zone]) map.fitBounds(zonePolys[zone].getBounds(),
-    {paddingTopLeft: [30 + inn.venstre, 30], paddingBottomRight: [30, 30 + inn.bunn], animate: animer, maxZoom: 15});
+    {paddingTopLeft: [30 + inn.venstre, 30], paddingBottomRight: [30 + inn.hoyre, 30 + inn.bunn], animate: animer, maxZoom: 15});
   else if (zc) map.fitBounds([zc.s, zc.e],
-    {paddingTopLeft: [50 + inn.venstre, 50], paddingBottomRight: [50, 50 + inn.bunn], animate: animer, maxZoom: 14});
+    {paddingTopLeft: [50 + inn.venstre, 50], paddingBottomRight: [50 + inn.hoyre, 50 + inn.bunn], animate: animer, maxZoom: 14});
 }
 
 // Flytter kartet så punktet havner midt i den SYNLIGE delen av kartet.
 function panTilSynlig(lat, lon) {
   const inn = kartInnrykk();
   const pt = map.latLngToContainerPoint([lat, lon]);
-  const senter = pt.add([-inn.venstre / 2, inn.bunn / 2]);
+  const senter = pt.add([(inn.hoyre - inn.venstre) / 2, inn.bunn / 2]);
   map.panTo(map.containerPointToLatLng(senter), { animate: true, duration: 0.4 });
 }
 function _panTilAktivtMedium() {
@@ -3132,6 +3207,7 @@ function _enterMapFs() {
   if (zi)   wrap.appendChild(zi);   // soneinfo vises som sidepanel i fullskjerm
   wrap.classList.add('fs-on');
   _mapFsOn = true;
+  fsVedStart();
   _fsObserveMap();
   try {
     if (wrap.requestFullscreen) wrap.requestFullscreen().catch(function () {});
@@ -3170,6 +3246,130 @@ function _onMapFsChange() {
 }
 document.addEventListener('fullscreenchange', _onMapFsChange);
 document.addEventListener('webkitfullscreenchange', _onMapFsChange);
+
+// ── ÉNHÅNDSBETJENING (fullskjerm på mobil) ─────────────────────────────────
+const HAAND_KEY = 'elvesona_haand';          // 'v' = knappene til venstre
+const HAAND_TIPS_KEY = 'elvesona_haand_tips';
+function fsErMobil() { return window.matchMedia('(max-width: 520px)').matches; }
+try { if (localStorage.getItem(HAAND_KEY) === 'v') document.getElementById('mapFs').classList.add('fs-venstre'); } catch (e) { /* ignorer */ }
+
+function fsByttHaand() {
+  const w = document.getElementById('mapFs');
+  const venstre = !w.classList.contains('fs-venstre');
+  w.classList.toggle('fs-venstre', venstre);
+  try { localStorage.setItem(HAAND_KEY, venstre ? 'v' : 'h'); } catch (e) { /* ignorer */ }
+  fsLukkLagMeny();
+  fsVisTips(venstre ? 'Knappene er flyttet til venstre side' : 'Knappene er flyttet til høyre side');
+}
+
+let _fsTipsTid = null;
+function fsVisTips(tekst, ms) {
+  const t = document.getElementById('fsTips');
+  t.textContent = tekst;
+  clearTimeout(_fsTipsTid);
+  _fsTipsTid = setTimeout(() => { t.textContent = ''; }, ms || 2500);
+}
+
+// Trykker på Leaflet-knappen stolpen står for (den er skjult i fullskjerm på mobil).
+function fsTrykk(sel) {
+  const b = document.querySelector(sel);
+  if (b && !b.disabled) b.click();
+}
+
+// Vannføringssliderens ◀ ▶: ett steg om gangen, som om slideren ble dratt.
+function fsVfSteg(retning) {
+  const s = document.getElementById('flowSlider');
+  const steg = +s.step || 1;
+  const v = Math.min(+s.max, Math.max(+s.min, +s.value + retning * steg));
+  if (v === +s.value) return;
+  s.value = v;
+  s.dispatchEvent(new Event('input', { bubbles: true }));
+  fsSynkVf();
+}
+function fsSynkVf() {
+  const s = document.getElementById('flowSlider');
+  document.getElementById('fsVfNed').disabled = +s.value <= +s.min;
+  document.getElementById('fsVfOpp').disabled = +s.value >= +s.max;
+}
+document.getElementById('flowSlider').addEventListener('input', fsSynkVf);
+
+function fsLagMeny(e) {
+  if (e) e.stopPropagation();
+  const meny = document.getElementById('fsLagMeny');
+  if (meny.classList.contains('open')) { fsLukkLagMeny(); return; }
+  meny.innerHTML = '';
+  BASE_LAYER_DEFS.forEach(d => {
+    const orig = document.querySelector('.bl-btn[data-bl="' + d.id + '"]');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = d.navn;
+    b.className = d.id === _baseLayerId ? 'on' : '';
+    b.disabled = !!(orig && orig.disabled);
+    b.onclick = (ev) => { ev.stopPropagation(); setBaseLayer(d.id); fsLukkLagMeny(); };
+    meny.appendChild(b);
+  });
+  meny.classList.add('open');
+  document.getElementById('fsSLag').setAttribute('aria-expanded', 'true');
+}
+function fsLukkLagMeny() {
+  document.getElementById('fsLagMeny').classList.remove('open');
+  document.getElementById('fsSLag').setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('.fs-lag')) fsLukkLagMeny(); });
+
+// Stolpen speiler tilstanden til knappene den står for.
+function fsSynkStolpe() {
+  const pos = document.querySelector('#map .kart-knapp:not(.knapp-desinf)');
+  const sPos = document.getElementById('fsSPos');
+  if (pos && sPos) {
+    sPos.classList.toggle('aktiv', !!_folger && !pos.disabled);
+    sPos.classList.toggle('venter', pos.disabled);
+    const navn = _folger ? 'Følger deg – trykk for å stoppe' : 'Hvor er jeg?';
+    sPos.title = navn; sPos.setAttribute('aria-label', navn);
+  }
+  const des = document.querySelector('#map .knapp-desinf');
+  const sDes = document.getElementById('fsSDesinf');
+  if (sDes) {
+    if (!sDes.firstChild) sDes.innerHTML = desinfIconHtml(26);
+    sDes.style.display = des ? '' : 'none';
+    sDes.classList.toggle('venter', !!(des && des.disabled));
+  }
+  const pt = document.querySelector('.p-tog');
+  const sP = document.getElementById('fsSP');
+  if (sP) {
+    sP.style.display = (pt && pt.style.display !== 'none') ? '' : 'none';
+    sP.classList.toggle('aktiv', _visParkering);
+    const navn = _visParkering ? 'Skjul parkering' : 'Vis parkering';
+    sP.title = navn; sP.setAttribute('aria-label', navn); sP.setAttribute('aria-pressed', _visParkering ? 'true' : 'false');
+  }
+}
+
+let _fsObs = null;
+function fsVedStart() {
+  fsSynkStolpe();
+  fsSynkVf();
+  fsLukkLagMeny();
+  if (!_fsObs && typeof MutationObserver !== 'undefined') {
+    _fsObs = new MutationObserver(fsSynkStolpe);
+    document.querySelectorAll('#map .kart-knapp').forEach(b =>
+      _fsObs.observe(b, { attributes: true, childList: true, subtree: true, characterData: true }));
+  }
+  if (!fsErMobil()) return;
+  let vist = false;
+  try { vist = !!localStorage.getItem(HAAND_KEY) || !!localStorage.getItem(HAAND_TIPS_KEY); } catch (e) { vist = true; }
+  if (!vist) {
+    fsVisTips('Knappene ligger der tommelen når. Holder du mobilen i venstre hånd? Trykk ✋ nederst.', 7000);
+    try { localStorage.setItem(HAAND_TIPS_KEY, '1'); } catch (e) { /* ignorer */ }
+  }
+}
+
+// Høyden på bunnlinja styrer hvor stolpen, soneinfo og bildene står.
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => {
+    const h = document.getElementById('fsCtrlBox').offsetHeight;
+    if (h) document.getElementById('mapFs').style.setProperty('--fs-bar-h', h + 'px');
+  }).observe(document.getElementById('fsCtrlBox'));
+}
 
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape' || !_mapFsOn) return;
@@ -3341,7 +3541,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.092</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.093</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
