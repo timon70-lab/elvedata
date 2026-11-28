@@ -211,6 +211,11 @@ h1 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spa
 .zi-hdr { padding:10px 14px; background:#f0fff4; border-bottom:2px solid #c6f6d5; display:flex; justify-content:space-between; align-items:center; }
 .zi-hdr-title { font-size:.78rem; font-weight:700; color:#276749; }
 .zi-hdr button { background:none; border:none; color:#94a3b8; font-size:1rem; cursor:pointer; line-height:1; }
+@media (max-width: 520px) {
+  /* Lukkeknappen må kunne treffes med tommelen: 40 px flate, uten at overskriften blir høyere */
+  .zi-hdr button { width:40px; height:40px; margin:-10px -10px -10px 6px; flex:0 0 auto; border-radius:50%; background:#dcfce7; color:#276749; font-size:1.6rem; font-weight:700; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+  .zi-hdr button:active { background:#bbf7d0; }
+}
 .zi-body { padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; }
 .zi-desc { font-size:.73rem; color:#374151; line-height:1.5; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin-bottom:2px; }
 .zi-row { display:flex; justify-content:space-between; align-items:baseline; font-size:.72rem; padding:2px 0; border-bottom:1px solid #f8fafc; }
@@ -443,14 +448,15 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
   #mapFs.fs-on #fsCtrlBox #flowCtrlRow .ctrl-val { font-size:0.72rem; text-align:center; order:-1; }
   #mapFs.fs-on.fs-venstre #fsCtrlBox #flowCtrlRow .ctrl-val { text-align:center; }
   #mapFs.fs-on #fsCtrlBox #flowChip { grid-area:chip; justify-self:center; }
-  /* Knappestolpen langs tommelsiden, rett over bunnlinja */
-  #mapFs.fs-on #fsStack { display:flex; flex-direction:column; gap:8px; position:absolute; right:8px; bottom:calc(22px + var(--fs-bar-h) + 10px); z-index:9600; }
+  /* Knappestolpen langs tommelsiden, sentrert rundt midten av skjermen */
+  #mapFs.fs-on #fsStack { display:flex; flex-direction:column; gap:8px; position:absolute; right:8px; top:50%; transform:translateY(-50%); z-index:9600; }
   #mapFs.fs-on.fs-venstre #fsStack { right:auto; left:8px; }
   #mapFs.fs-on.fs-venstre .fs-lag-meny { right:auto; left:52px; }
   #mapFs.fs-on #fsTips { display:block; }
   #mapFs.fs-on #fsTips:empty { display:none; }
   /* Soneinfo og bilder ved siden av stolpen og over bunnlinja, så knappene alltid kan nås */
-  #mapFs.fs-on #zoneInfoPanel { left:8px; right:60px; bottom:calc(22px + var(--fs-bar-h) + 8px); max-height:min(calc(42vh + 62px), calc(100% - 22px - var(--fs-bar-h) - 60px)); }
+  #mapFs.fs-on #zoneInfoPanel { left:8px; right:60px; bottom:calc(22px + var(--fs-bar-h) + 8px); max-height:min(calc(21vh + 31px), calc(100% - 22px - var(--fs-bar-h) - 60px)); }
+  #mapFs.fs-on #zoneInfoPanel .zi-hdr { position:sticky; top:0; z-index:2; }
   #mapFs.fs-on #photoPanel { left:8px; right:60px; width:auto; max-width:none; bottom:calc(22px + var(--fs-bar-h) + 8px); max-height:calc(100% - 22px - var(--fs-bar-h) - 60px); }
   #mapFs.fs-on.fs-venstre #zoneInfoPanel, #mapFs.fs-on.fs-venstre #photoPanel { left:60px; right:8px; }
 }
@@ -3535,13 +3541,13 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 <div class="zone-info-panel" id="zoneInfoPanel">
   <div class="zi-hdr">
     <span class="zi-hdr-title" id="ziTitle">Soneinfo</span>
-    <button onclick="closeZoneInfo()">×</button>
+    <button onclick="closeZoneInfo()" title="Lukk soneinfo" aria-label="Lukk soneinfo">×</button>
   </div>
   <div class="zi-body" id="ziBody"></div>
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.093</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.094</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
