@@ -91,7 +91,12 @@
       "breddeValgt": 3
     },
     "otra": {
-      "fyll": 0.7
+      "fyll": 0.25,
+      "fyllValgt": 0.4,
+      "fyllDempet": 0.2,
+      "kant": 0.9,
+      "kantDempet": 0.9,
+      "bredde": 2
     }
   }
 }
