@@ -284,7 +284,7 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
   </div>
 </div>
 
-<details class="card-details" open>
+<details class="card-details" id="newsDetails">
   <summary>📰 Nyheter <span class="sum-hint">(rullerende banner på oversiktskartet)</span></summary>
 <div class="card tab-card" style="border-radius:0 0 12px 12px;">
   <div class="tab-bar">
@@ -366,7 +366,7 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
 </div>
 </details>
 
-<details class="card-details" id="mediaDetails" open>
+<details class="card-details" id="mediaDetails">
   <summary>🎬 Media <span class="sum-hint">(video og bilder — registrering og oversikt)</span></summary>
 <div class="layout">
   <div class="col-left">
@@ -664,7 +664,7 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
 </div>
 </details>
 
-<details class="card-details">
+<details class="card-details" id="scoreDetails">
   <summary>⚖️ Scoringsparametre per elv <span class="sum-hint">(sjelden brukt)</span></summary>
 <div class="card">
   <h2>⚖️ Scoringsparametre per elv</h2>
@@ -3255,6 +3255,23 @@ loadConfig();
   <button class="pv-nav pv-nav-next" id="pvNext" onclick="event.stopPropagation(); previewNav(1)" title="Neste">›</button>
   <div class="pv-cap" id="previewCap"></div>
 </div>
+
+<script>
+// Kortene er lukket som standard. Hvilke kort som er åpne, huskes i denne nettleseren,
+// så panelet åpner slik det sist ble brukt.
+(function () {
+  const KORT_KEY = 'elvesona_admin_kort';
+  let lagret = {};
+  try { lagret = JSON.parse(localStorage.getItem(KORT_KEY) || '{}') || {}; } catch (e) {}
+  document.querySelectorAll('details.card-details[id]').forEach(d => {
+    d.open = lagret[d.id] === true;
+    d.addEventListener('toggle', () => {
+      lagret[d.id] = d.open;
+      try { localStorage.setItem(KORT_KEY, JSON.stringify(lagret)); } catch (e) {}
+    });
+  });
+})();
+</script>
 
 </body>
 </html>
