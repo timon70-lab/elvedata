@@ -89,6 +89,9 @@
       "kantDempet": 0.5,
       "bredde": 1.5,
       "breddeValgt": 3
+    },
+    "otra": {
+      "fyll": 0.7
     }
   }
 }
