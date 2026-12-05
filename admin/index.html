@@ -90,9 +90,16 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
 .param-row { display: flex; gap: 16px; margin-top: 8px; }
 .param-row label { font-size: 0.75rem; color: #475569; display: flex; align-items: center; gap: 6px; }
 .param-row input { width: 64px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.8rem; }
-#status { font-size: 0.8rem; margin-top: 10px; min-height: 1.2em; }
-#status.ok { color: #276749; }
-#status.err { color: #c53030; }
+#status, #polyStatus { font-size: 0.8rem; margin-top: 10px; min-height: 1.2em; }
+#status.ok, #polyStatus.ok { color: #276749; }
+#status.err, #polyStatus.err { color: #c53030; }
+.poly-rad { display: grid; grid-template-columns: 170px 1fr 64px 52px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+.poly-rad label { margin: 0; font-size: 0.78rem; }
+.poly-rad input[type=number] { width: 64px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.8rem; }
+.poly-kilde { font-size: 0.68rem; color: #94a3b8; }
+.poly-kilde.egen { color: #2b6cb0; font-weight: 600; }
+.poly-forh { display: block; width: 100%; max-width: 520px; margin: 12px 0 4px; border-radius: 8px; border: 1px solid #e2e8f0; }
+@media (max-width: 520px) { .poly-rad { grid-template-columns: 1fr 64px 52px; } .poly-rad input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
 .save-row { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
 .warn { font-size: 0.7rem; color: #92400e; background: #fef3c7; border-radius: 6px;
         padding: 8px 10px; margin-top: 12px; line-height: 1.4; }
@@ -702,6 +709,25 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
 </div>
 </details>
 
+<details class="card-details" id="polyDetails">
+  <summary>🗺️ Sonepolygoner i kartet <span class="sum-hint">(gjennomsiktighet og kantbredde)</span></summary>
+<div class="card">
+  <h2>🗺️ Sonepolygoner i kartet</h2>
+  <div class="hint" style="margin-bottom:10px">«Standard» gjelder alle elver. Velg en elv for å overstyre enkeltverdier bare der.
+    Gjennomsiktighet går fra 0 (usynlig) til 1 (heldekkende). Foreløpig er det bare Otra som leser disse verdiene.</div>
+  <label for="polyElv">Gjelder</label>
+  <select id="polyElv" onchange="renderPoly()" style="margin-bottom:6px"></select>
+  <div id="polyFelt"><div class="hint">Laster config …</div></div>
+  <svg id="polyForh" class="poly-forh" viewBox="0 0 520 120" role="img" aria-label="Forhåndsvisning av sonepolygonene"></svg>
+  <div class="hint">Forhåndsvisning: vanlig sone, valgt sone, nedtonet sone og stengt sone.</div>
+  <div class="save-row">
+    <button id="polySave" onclick="saveConfig('polyStatus', 'polySave', 'Oppdater sonepolygoner via admin')" disabled>💾 Lagre til GitHub</button>
+    <button class="secondary" id="polyNull" onclick="polyNullstill()">Bruk standard for denne elva</button>
+  </div>
+  <div id="polyStatus"></div>
+</div>
+</details>
+
 <details class="card-details" id="settingsDetails">
   <summary>🔑 Nøkler og tilgang <span class="sum-hint">(GitHub-token · NVE-nøkkel)</span></summary>
 <div class="card">
@@ -745,8 +771,8 @@ function saveToken() {
   updateChips();
 }
 
-function setStatus(msg, isErr) {
-  const el = document.getElementById('status');
+function setStatus(msg, isErr, id) {
+  const el = document.getElementById(id || 'status');
   el.textContent = msg;
   el.className = isErr ? 'err' : 'ok';
 }
@@ -769,10 +795,14 @@ async function loadConfig() {
     const raw = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
     config = JSON.parse(raw);
     renderRivers();
+    renderPoly();
     document.getElementById('saveBtn').disabled = false;
+    document.getElementById('polySave').disabled = false;
     setStatus('Config lastet. ✓', false);
+    setStatus('', false, 'polyStatus');
   } catch (e) {
     setStatus('Kunne ikke hente config: ' + e.message, true);
+    setStatus('Kunne ikke hente config: ' + e.message, true, 'polyStatus');
   }
 }
 
@@ -844,11 +874,12 @@ function onSpark(river, key, val) {
   config.sparkline[river][key] = n;
 }
 
-async function saveConfig() {
-  if (!getToken()) { setStatus('Lagre token først.', true); return; }
-  if (!config || !sha) { setStatus('Last config først.', true); return; }
-  document.getElementById('saveBtn').disabled = true;
-  setStatus('Lagrer …', false);
+async function saveConfig(statusId, btnId, melding) {
+  statusId = statusId || 'status'; btnId = btnId || 'saveBtn';
+  if (!getToken()) { setStatus('Lagre token først.', true, statusId); return; }
+  if (!config || !sha) { setStatus('Last config først.', true, statusId); return; }
+  document.getElementById(btnId).disabled = true;
+  setStatus('Lagrer …', false, statusId);
   try {
     const jsonStr = JSON.stringify(config, null, 2) + '\n';
     // UTF-8 → Base64
@@ -857,7 +888,7 @@ async function saveConfig() {
       method: 'PUT',
       headers: { ...headers(), 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        message: 'Oppdater scorevekting via admin',
+        message: melding || 'Oppdater scorevekting via admin',
         content: b64,
         sha: sha
       })
@@ -868,12 +899,100 @@ async function saveConfig() {
     }
     const data = await res.json();
     sha = data.content.sha;   // ny sha for neste lagring
-    setStatus('Lagret! ✓ Dashbordene ser endringen ved neste sidelasting (Pages-cache ~10 min).', false);
+    setStatus('Lagret! ✓ Dashbordene ser endringen ved neste sidelasting (Pages-cache ~10 min).', false, statusId);
   } catch (e) {
-    setStatus('Lagring feilet: ' + e.message, true);
+    setStatus('Lagring feilet: ' + e.message, true, statusId);
   } finally {
-    document.getElementById('saveBtn').disabled = false;
+    document.getElementById(btnId).disabled = false;
   }
+}
+
+/* ---------- Sonepolygoner (data/config.json → polygon) ---------- */
+// Samme config-objekt og sha som scoringsparametrene, så begge kortene lagrer hele fila.
+const POLY_STD = { fyll: 0.22, fyllValgt: 0.35, fyllDempet: 0.08, kant: 0.9, kantDempet: 0.5, bredde: 1.5, breddeValgt: 3 };
+const POLY_FELT = [
+  ['fyll',        'Fyll, vanlig sone',          0, 1, 0.01],
+  ['fyllValgt',   'Fyll, valgt sone',           0, 1, 0.01],
+  ['fyllDempet',  'Fyll, nedtonet/stengt',      0, 1, 0.01],
+  ['kant',        'Kantlinje, vanlig',          0, 1, 0.05],
+  ['kantDempet',  'Kantlinje, nedtonet',        0, 1, 0.05],
+  ['bredde',      'Kantbredde (px)',            0.5, 8, 0.5],
+  ['breddeValgt', 'Kantbredde, valgt sone (px)', 0.5, 8, 0.5]
+];
+const POLY_ELVER = ['default', 'audna', 'lygna', 'mandalselva', 'otra', 'sygna', 'tovdalselva'];
+
+function polyElv() { return document.getElementById('polyElv').value || 'default'; }
+function polyVerdi(elv, k) {
+  const p = (config && config.polygon) || {};
+  const o = (p[elv] || {})[k], d = (p.default || {})[k];
+  return isFinite(o) ? o : (isFinite(d) ? d : POLY_STD[k]);
+}
+function polyEgen(elv, k) {
+  const p = (config && config.polygon) || {};
+  return elv !== 'default' && p[elv] != null && isFinite(p[elv][k]);
+}
+
+function renderPoly() {
+  if (!config) return;
+  const sel = document.getElementById('polyElv');
+  if (!sel.options.length) {
+    sel.innerHTML = POLY_ELVER.map(e => `<option value="${e}">${e === 'default' ? 'Standard (alle elver)' : e[0].toUpperCase() + e.slice(1)}</option>`).join('');
+  }
+  const elv = polyElv();
+  document.getElementById('polyFelt').innerHTML = POLY_FELT.map(([k, navn, min, max, steg]) => {
+    const v = polyVerdi(elv, k);
+    const kilde = elv === 'default' ? '' : (polyEgen(elv, k) ? '<span class="poly-kilde egen">egen</span>' : '<span class="poly-kilde">standard</span>');
+    return `<div class="poly-rad">
+      <label for="poly_${k}">${navn}</label>
+      <input type="range" id="polyR_${k}" min="${min}" max="${max}" step="${steg}" value="${v}" oninput="onPoly('${k}', this.value)" aria-label="${navn}">
+      <input type="number" id="poly_${k}" min="${min}" max="${max}" step="${steg}" value="${v}" oninput="onPoly('${k}', this.value)">
+      <span id="polyK_${k}">${kilde}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('polyNull').style.display = elv === 'default' ? 'none' : '';
+  polyForh();
+}
+
+function onPoly(k, val) {
+  const n = parseFloat(val);
+  const f = POLY_FELT.find(x => x[0] === k);
+  if (!isFinite(n) || n < f[2] || n > f[3]) return;
+  const elv = polyElv();
+  if (!config.polygon) config.polygon = {};
+  if (!config.polygon.default) config.polygon.default = Object.assign({}, POLY_STD);
+  if (!config.polygon[elv]) config.polygon[elv] = {};
+  config.polygon[elv][k] = n;
+  document.getElementById('polyR_' + k).value = n;
+  if (document.activeElement !== document.getElementById('poly_' + k)) document.getElementById('poly_' + k).value = n;
+  if (elv !== 'default') document.getElementById('polyK_' + k).innerHTML = '<span class="poly-kilde egen">egen</span>';
+  polyForh();
+}
+
+function polyNullstill() {
+  const elv = polyElv();
+  if (elv === 'default' || !config || !config.polygon) return;
+  delete config.polygon[elv];
+  renderPoly();
+  setStatus('Bruker standardverdiene for ' + elv + '. Husk å lagre.', false, 'polyStatus');
+}
+
+// Fire små soner på en lys kartbakgrunn, tegnet med samme regler som kartet.
+function polyForh() {
+  const elv = polyElv(), v = k => polyVerdi(elv, k);
+  const form = x => `M${x+8},30 C${x+40},14 ${x+80},18 ${x+112},34 L${x+104},92 C${x+70},104 ${x+36},100 ${x+12},86 Z`;
+  const soner = [
+    { navn: 'Vanlig',   farge: '#38a169', fyll: v('fyll'),       kant: v('kant'),       bredde: v('bredde') },
+    { navn: 'Valgt',    farge: '#38a169', fyll: v('fyllValgt'),  kant: v('kant'),       bredde: v('breddeValgt') },
+    { navn: 'Nedtonet', farge: '#94a3b8', fyll: v('fyllDempet'), kant: v('kantDempet'), bredde: v('bredde') },
+    { navn: 'Stengt',   farge: '#64748b', fyll: v('fyllDempet'), kant: v('kant'),       bredde: v('bredde'), stiplet: true }
+  ];
+  document.getElementById('polyForh').innerHTML = '<rect width="520" height="120" fill="#eef2e6"/>'
+    + '<path d="M0,64 C120,40 260,90 520,58" stroke="#a5d8f3" stroke-width="18" fill="none"/>'
+    + soner.map((s, i) => {
+      const x = 8 + i * 128;
+      return `<path d="${form(x)}" fill="${s.farge}" fill-opacity="${s.fyll}" stroke="${s.farge}" stroke-opacity="${s.kant}" stroke-width="${s.bredde}"${s.stiplet ? ' stroke-dasharray="3,7"' : ''} stroke-linejoin="round"/>`
+        + `<text x="${x+60}" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${s.navn}</text>`;
+    }).join('');
 }
 
 /* ---------- Videoregistrering ---------- */

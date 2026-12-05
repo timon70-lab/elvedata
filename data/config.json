@@ -79,5 +79,16 @@
       "max": 49,
       "normal": 24
     }
+  },
+  "polygon": {
+    "default": {
+      "fyll": 0.22,
+      "fyllValgt": 0.35,
+      "fyllDempet": 0.08,
+      "kant": 0.9,
+      "kantDempet": 0.5,
+      "bredde": 1.5,
+      "breddeValgt": 3
+    }
   }
 }

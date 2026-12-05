@@ -745,9 +745,28 @@ const BOOM_DAYS = {"Sone 2":{"date":"2017-06-01","count":13,"flow":151},"Sone 5B
 const REKORDLAKS_DATA = {"Sone 1":{"vekt":16.2,"dato":"2022-06-02"},"Sone 2":{"vekt":11.6,"dato":"2018-06-01"},"Sone 3A":{"vekt":11.7,"dato":"2026-07-12"},"Sone 3B Hageodden":{"vekt":10.3,"dato":"2024-06-01"},"Sone 3C Mosby":{"vekt":4.5,"dato":"2022-08-24"},"Sone 4A":{"vekt":11.6,"dato":"2023-07-19"},"Sone 4B Ravnås":{"vekt":6.5,"dato":"2023-06-03"},"Sone 4C Holmane":{"vekt":7.2,"dato":"2017-06-06"},"Sone 5A Blå":{"vekt":13.5,"dato":"2017-09-05"},"Sone 5B Rød":{"vekt":13.3,"dato":"2022-06-24"},"Sone 5B Øst":{"vekt":10.2,"dato":"2022-07-06"}};
 let SCORE_CFG = { rate: 0.8, vol: 0.2, shrinkC: 15, knee: 80 };   // fallback hvis config.json ikke kan hentes
 let SPARK_CFG = { max: 150, normal: 94 };   // fallback: P75 / median sesongvannføring
+// Utseendet på sonepolygonene: gjennomsiktighet (0–1) og kantbredde (px). Felles standard for
+// alle elver i config.json → polygon.default, og en elv kan overstyre enkeltverdier
+// (polygon.otra). Tallene her brukes hvis config.json ikke kan hentes. Settes i adminpanelet.
+let POLY_CFG = { fyll: 0.22, fyllValgt: 0.35, fyllDempet: 0.08, kant: 0.9, kantDempet: 0.5, bredde: 1.5, breddeValgt: 3 };
+function lesPolyCfg(cfg) {
+  const p = cfg && cfg.polygon;
+  if (!p) return false;
+  const ny = Object.assign({}, POLY_CFG);
+  [p.default, p.otra].forEach(kilde => {
+    if (!kilde) return;
+    Object.keys(ny).forEach(k => {
+      const v = kilde[k];
+      if (typeof v === 'number' && isFinite(v) && v >= 0 && v <= (k.startsWith('bredde') ? 20 : 1)) ny[k] = v;
+    });
+  });
+  POLY_CFG = ny;
+  return true;
+}
 fetch('../data/config.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : null)
   .then(cfg => {
+    const polyEndret = lesPolyCfg(cfg);
     const w = cfg && cfg.score && (cfg.score.otra || cfg.score.default);
     if (w && isFinite(w.rateWeight) && isFinite(w.volWeight)) {
       SCORE_CFG = {
@@ -758,6 +777,8 @@ fetch('../data/config.json', { cache: 'no-cache' })
       };
       const sp = cfg && cfg.sparkline && (cfg.sparkline.otra || cfg.sparkline.default);
       if (sp && isFinite(sp.max) && isFinite(sp.normal)) SPARK_CFG = { max: sp.max, normal: sp.normal };
+      try { update(); } catch (e) {}
+    } else if (polyEndret) {
       try { update(); } catch (e) {}
     }
   })
@@ -2493,9 +2514,9 @@ function updateMap(scores) {
     if (poly) {
       poly.setStyle(polySkjult ? { opacity: 0, fillOpacity: 0 } : {
         color: col, fillColor: col,
-        weight: isSelected ? 3 : 1.5,
-        opacity: isDimmed ? 0.5 : 0.9,
-        fillOpacity: isSelected ? 0.35 : ((isDimmed || lukket) ? 0.08 : 0.22),
+        weight: isSelected ? POLY_CFG.breddeValgt : POLY_CFG.bredde,
+        opacity: isDimmed ? POLY_CFG.kantDempet : POLY_CFG.kant,
+        fillOpacity: isSelected ? POLY_CFG.fyllValgt : ((isDimmed || lukket) ? POLY_CFG.fyllDempet : POLY_CFG.fyll),
         dashArray: lukket ? '3,7' : null   // stiplet betyr bare stengt
       });
       poly.eachLayer(pl => { if (pl._path) pl._path.style.pointerEvents = polySkjult ? 'none' : ''; });
@@ -3547,7 +3568,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.095</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.096</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
