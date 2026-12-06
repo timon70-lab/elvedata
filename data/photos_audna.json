@@ -1229,23 +1229,23 @@
  },
  {
   "id": "A-093",
-  "lat": 58.126222,
-  "lon": 7.339356,
+  "lat": 58.126271,
+  "lon": 7.33884,
   "file": "Sone5A_20260815_1823.jpg",
   "caption": "Sone 5A",
-  "zone": "Sone 5A",
+  "zone": "Sone4",
   "dateISO": "2026-08-15",
   "timeUTC": "16:23",
-  "locId": "Sone 5A",
+  "locId": "Sone4",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 54,
-  "km": 10.69
+  "autoSone": false,
+  "soneAvstandM": 81,
+  "km": 10.68
  },
  {
   "id": "A-094",
-  "lat": 58.125886,
-  "lon": 7.339428,
+  "lat": 58.125303,
+  "lon": 7.338658,
   "file": "Sone4_20260815_1826.jpg",
   "caption": "Sone4",
   "zone": "Sone4",
@@ -1253,14 +1253,14 @@
   "timeUTC": "16:26",
   "locId": "Sone4",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 42,
-  "km": 10.65
+  "autoSone": false,
+  "soneAvstandM": 30,
+  "km": 10.56
  },
  {
   "id": "A-095",
-  "lat": 58.125886,
-  "lon": 7.339428,
+  "lat": 58.125334,
+  "lon": 7.338395,
   "file": "Sone4_20260815_1826_2.jpg",
   "caption": "Sone4",
   "zone": "Sone4",
@@ -1268,14 +1268,14 @@
   "timeUTC": "16:26",
   "locId": "Sone4",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 42,
-  "km": 10.65
+  "autoSone": false,
+  "soneAvstandM": 45,
+  "km": 10.55
  },
  {
   "id": "A-096",
-  "lat": 58.125683,
-  "lon": 7.339297,
+  "lat": 58.125397,
+  "lon": 7.339095,
   "file": "Sone4_20260815_1828.jpg",
   "caption": "Sone4",
   "zone": "Sone4",
@@ -1283,14 +1283,14 @@
   "timeUTC": "16:28",
   "locId": "Sone4",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 18,
-  "km": 10.63
+  "autoSone": false,
+  "soneAvstandM": 3,
+  "km": 10.59
  },
  {
   "id": "A-097",
-  "lat": 58.125683,
-  "lon": 7.339297,
+  "lat": 58.125412,
+  "lon": 7.339111,
   "file": "Sone4_20260815_1828_2.jpg",
   "caption": "Sone4",
   "zone": "Sone4",
@@ -1298,14 +1298,14 @@
   "timeUTC": "16:28",
   "locId": "Sone4",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 18,
-  "km": 10.63
+  "autoSone": false,
+  "soneAvstandM": 2,
+  "km": 10.6
  },
  {
   "id": "A-098",
-  "lat": 58.125683,
-  "lon": 7.339297,
+  "lat": 58.125392,
+  "lon": 7.339114,
   "file": "Sone4_20260815_1829.jpg",
   "caption": "Sone4",
   "zone": "Sone4",
@@ -1313,9 +1313,9 @@
   "timeUTC": "16:29",
   "locId": "Sone4",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 18,
-  "km": 10.63
+  "autoSone": false,
+  "soneAvstandM": 2,
+  "km": 10.59
  },
  {
   "id": "A-099",
@@ -1349,8 +1349,8 @@
  },
  {
   "id": "A-101",
-  "lat": 58.130206,
-  "lon": 7.359328,
+  "lat": 58.130109,
+  "lon": 7.35945,
   "file": "Sone5A_20260815_1843.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1358,14 +1358,14 @@
   "timeUTC": "16:43",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 805,
+  "autoSone": false,
+  "soneAvstandM": 817,
   "km": 12.22
  },
  {
   "id": "A-102",
-  "lat": 58.130206,
-  "lon": 7.359328,
+  "lat": 58.130129,
+  "lon": 7.359488,
   "file": "Sone5A_20260815_1843_2.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1373,14 +1373,14 @@
   "timeUTC": "16:43",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 805,
+  "autoSone": false,
+  "soneAvstandM": 818,
   "km": 12.22
  },
  {
   "id": "A-103",
-  "lat": 58.131492,
-  "lon": 7.365569,
+  "lat": 58.131146,
+  "lon": 7.365354,
   "file": "Sone5A_20260815_1856.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1388,14 +1388,14 @@
   "timeUTC": "16:56",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1056,
-  "km": 12.73
+  "autoSone": false,
+  "soneAvstandM": 1063,
+  "km": 12.69
  },
  {
   "id": "A-104",
-  "lat": 58.131492,
-  "lon": 7.365569,
+  "lat": 58.131097,
+  "lon": 7.365394,
   "file": "Sone5A_20260815_1856_2.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1403,14 +1403,14 @@
   "timeUTC": "16:56",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1056,
-  "km": 12.73
+  "autoSone": false,
+  "soneAvstandM": 1068,
+  "km": 12.69
  },
  {
   "id": "A-105",
-  "lat": 58.131492,
-  "lon": 7.365569,
+  "lat": 58.13097,
+  "lon": 7.365362,
   "file": "Sone5A_20260815_1857.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1418,14 +1418,14 @@
   "timeUTC": "16:57",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1056,
-  "km": 12.73
+  "autoSone": false,
+  "soneAvstandM": 1073,
+  "km": 12.66
  },
  {
   "id": "A-106",
-  "lat": 58.131492,
-  "lon": 7.365569,
+  "lat": 58.130757,
+  "lon": 7.365265,
   "file": "Sone5A_20260815_1857_2.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1433,14 +1433,14 @@
   "timeUTC": "16:57",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1056,
-  "km": 12.73
+  "autoSone": false,
+  "soneAvstandM": 1080,
+  "km": 12.64
  },
  {
   "id": "A-107",
-  "lat": 58.131492,
-  "lon": 7.365569,
+  "lat": 58.130546,
+  "lon": 7.365156,
   "file": "Sone5A_20260815_1858.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1448,9 +1448,9 @@
   "timeUTC": "16:58",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1056,
-  "km": 12.73
+  "autoSone": false,
+  "soneAvstandM": 1086,
+  "km": 12.61
  },
  {
   "id": "A-108",
@@ -1514,8 +1514,8 @@
  },
  {
   "id": "A-112",
-  "lat": 58.129661,
-  "lon": 7.365411,
+  "lat": 58.129996,
+  "lon": 7.364595,
   "file": "Sone5A_20260815_1913.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1523,14 +1523,14 @@
   "timeUTC": "17:13",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1147,
-  "km": 12.56
+  "autoSone": false,
+  "soneAvstandM": 1087,
+  "km": 12.53
  },
  {
   "id": "A-113",
-  "lat": 58.129661,
-  "lon": 7.365411,
+  "lat": 58.130016,
+  "lon": 7.364627,
   "file": "Sone5A_20260815_1914.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1538,14 +1538,14 @@
   "timeUTC": "17:14",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1147,
-  "km": 12.56
+  "autoSone": false,
+  "soneAvstandM": 1087,
+  "km": 12.54
  },
  {
   "id": "A-114",
-  "lat": 58.129661,
-  "lon": 7.365411,
+  "lat": 58.130033,
+  "lon": 7.364675,
   "file": "Sone5A_20260815_1914_2.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1553,14 +1553,14 @@
   "timeUTC": "17:14",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1147,
-  "km": 12.56
+  "autoSone": false,
+  "soneAvstandM": 1089,
+  "km": 12.54
  },
  {
   "id": "A-115",
-  "lat": 58.129967,
-  "lon": 7.364528,
+  "lat": 58.129934,
+  "lon": 7.363286,
   "file": "Sone5A_20260815_1915.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1568,14 +1568,14 @@
   "timeUTC": "17:15",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1085,
-  "km": 12.53
+  "autoSone": false,
+  "soneAvstandM": 1023,
+  "km": 12.45
  },
  {
   "id": "A-116",
-  "lat": 58.129147,
-  "lon": 7.357408,
+  "lat": 58.129098,
+  "lon": 7.357696,
   "file": "Sone5A_20260815_1931.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1583,9 +1583,9 @@
   "timeUTC": "17:31",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 764,
-  "km": 12.07
+  "autoSone": false,
+  "soneAvstandM": 781,
+  "km": 12.06
  },
  {
   "id": "A-117",
@@ -1604,8 +1604,8 @@
  },
  {
   "id": "A-118",
-  "lat": 58.128961,
-  "lon": 7.355917,
+  "lat": 58.128662,
+  "lon": 7.357063,
   "file": "Sone5A_20260815_1935.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1613,9 +1613,9 @@
   "timeUTC": "17:35",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 698,
-  "km": 11.98
+  "autoSone": false,
+  "soneAvstandM": 772,
+  "km": 12.0
  },
  {
   "id": "A-119",
@@ -1739,8 +1739,8 @@
  },
  {
   "id": "A-127",
-  "lat": 58.131803,
-  "lon": 7.365797,
+  "lat": 58.131785,
+  "lon": 7.365477,
   "file": "Sone5A_20260815_2010.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1748,14 +1748,14 @@
   "timeUTC": "18:10",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1051,
+  "autoSone": false,
+  "soneAvstandM": 1035,
   "km": 12.76
  },
  {
   "id": "A-128",
-  "lat": 58.131803,
-  "lon": 7.365797,
+  "lat": 58.131953,
+  "lon": 7.365451,
   "file": "Sone5A_20260815_2011.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1763,14 +1763,14 @@
   "timeUTC": "18:11",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1051,
-  "km": 12.76
+  "autoSone": false,
+  "soneAvstandM": 1025,
+  "km": 12.78
  },
  {
   "id": "A-129",
-  "lat": 58.131803,
-  "lon": 7.365797,
+  "lat": 58.13199,
+  "lon": 7.365432,
   "file": "Sone5A_20260815_2011_2.jpg",
   "caption": "Sone 5A",
   "zone": "Sone 5A",
@@ -1778,9 +1778,9 @@
   "timeUTC": "18:11",
   "locId": "Sone 5A",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 1051,
-  "km": 12.76
+  "autoSone": false,
+  "soneAvstandM": 1022,
+  "km": 12.78
  },
  {
   "id": "A-130",
@@ -2054,8 +2054,8 @@
  },
  {
   "id": "A-148",
-  "lat": 58.170686,
-  "lon": 7.358514,
+  "lat": 58.17068,
+  "lon": 7.357911,
   "file": "Sone5B_20260815_2124.jpg",
   "caption": "Sone 5B",
   "zone": "Sone 5B",
@@ -2063,14 +2063,14 @@
   "timeUTC": "19:24",
   "locId": "Sone 5B",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 85,
+  "autoSone": false,
+  "soneAvstandM": 51,
   "km": 18.18
  },
  {
   "id": "A-149",
-  "lat": 58.170686,
-  "lon": 7.358514,
+  "lat": 58.170753,
+  "lon": 7.357911,
   "file": "Sone5B_20260815_2124_2.jpg",
   "caption": "Sone 5B",
   "zone": "Sone 5B",
@@ -2078,24 +2078,24 @@
   "timeUTC": "19:24",
   "locId": "Sone 5B",
   "vannforing": 0.2,
-  "autoSone": true,
-  "soneAvstandM": 85,
-  "km": 18.18
+  "autoSone": false,
+  "soneAvstandM": 53,
+  "km": 18.19
  },
  {
   "id": "A-150",
-  "lat": 58.14608055555556,
-  "lon": 7.367086111111111,
+  "lat": 58.146322,
+  "lon": 7.366454,
   "file": "Sone5A_20260604_1945.jpg",
   "caption": "Sone 5A",
-  "zone": "Sone 5A",
+  "zone": "Sone 5B",
   "dateISO": "2026-06-04",
   "timeUTC": "17:45",
-  "locId": "Sone 5A",
+  "locId": "Sone 5B",
   "vannforing": null,
-  "autoSone": true,
-  "soneAvstandM": 346,
-  "km": 14.43
+  "autoSone": false,
+  "soneAvstandM": 616,
+  "km": 14.47
  },
  {
   "id": "A-151",
