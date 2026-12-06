@@ -16,8 +16,8 @@
  },
  {
   "id": "L-002",
-  "lat": 58.263275,
-  "lon": 7.203533333333334,
+  "lat": 58.264438,
+  "lon": 7.192065,
   "file": "Sone18Kvaas_20250723_1359.jpg",
   "caption": "Sone 18 Kvås",
   "zone": "Sone 18 Kvås",
@@ -25,8 +25,8 @@
   "timeUTC": "11:59",
   "locId": "Sone 18 Kvås",
   "vannforing": 11,
-  "autoSone": true,
-  "soneAvstandM": 577,
+  "autoSone": false,
+  "soneAvstandM": 575,
   "km": 21.52
  },
  {
@@ -616,8 +616,8 @@
  },
  {
   "id": "L-042",
-  "lat": 58.184908,
-  "lon": 7.100642,
+  "lat": 58.185238,
+  "lon": 7.100923,
   "file": "Sone9Kvelland_20260830_1959.jpg",
   "caption": "Sone 9 Kvelland",
   "zone": "Sone 9 Kvelland",
@@ -625,14 +625,14 @@
   "timeUTC": "17:59",
   "locId": "Sone 9 Kvelland",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 292,
-  "km": 10.91
+  "autoSone": false,
+  "soneAvstandM": 332,
+  "km": 10.95
  },
  {
   "id": "L-043",
-  "lat": 58.184908,
-  "lon": 7.100642,
+  "lat": 58.185263,
+  "lon": 7.100979,
   "file": "Sone9Kvelland_20260830_1959_2.jpg",
   "caption": "Sone 9 Kvelland",
   "zone": "Sone 9 Kvelland",
@@ -640,14 +640,14 @@
   "timeUTC": "17:59",
   "locId": "Sone 9 Kvelland",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 292,
-  "km": 10.91
+  "autoSone": false,
+  "soneAvstandM": 336,
+  "km": 10.95
  },
  {
   "id": "L-044",
-  "lat": 58.261786,
-  "lon": 7.195728,
+  "lat": 58.261563,
+  "lon": 7.195632,
   "file": "Sone18Kvaas_20260830_2014.jpg",
   "caption": "Sone 18 Kvås",
   "zone": "Sone 18 Kvås",
@@ -655,8 +655,8 @@
   "timeUTC": "18:14",
   "locId": "Sone 18 Kvås",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 406,
+  "autoSone": false,
+  "soneAvstandM": 385,
   "km": 21.52
  },
  {
@@ -841,8 +841,8 @@
  },
  {
   "id": "L-057",
-  "lat": 58.214289,
-  "lon": 7.138597,
+  "lat": 58.214329,
+  "lon": 7.13871,
   "file": "Sone12Vegge_20260830_2047.jpg",
   "caption": "Sone12 Vegge",
   "zone": "Sone12 Vegge",
@@ -850,9 +850,9 @@
   "timeUTC": "18:47",
   "locId": "Sone12 Vegge",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 209,
-  "km": 14.95
+  "autoSone": false,
+  "soneAvstandM": 201,
+  "km": 14.96
  },
  {
   "id": "L-058",
