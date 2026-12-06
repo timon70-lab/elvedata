@@ -1,8 +1,8 @@
 [
  {
   "id": "M-001",
-  "lat": 58.139581,
-  "lon": 7.542667,
+  "lat": 58.13957,
+  "lon": 7.542876,
   "file": "HaugeB1_20260601_1759.jpg",
   "caption": "Hauge B1",
   "zone": "Hauge B1",
@@ -10,9 +10,9 @@
   "timeUTC": "15:59",
   "locId": "Hauge B1",
   "vannforing": 72.4,
-  "autoSone": true,
-  "soneAvstandM": 8,
-  "km": 16.33
+  "autoSone": false,
+  "soneAvstandM": 19,
+  "km": 16.34
  },
  {
   "id": "M-002",
@@ -674,8 +674,8 @@
  },
  {
   "id": "M-046",
-  "lat": 58.192336,
-  "lon": 7.534534,
+  "lat": 58.19198,
+  "lon": 7.533885,
   "file": "Sone3_20210708_0650.jpg",
   "caption": "Sone 3",
   "zone": "Sone 3",
@@ -683,16 +683,16 @@
   "timeUTC": "04:50",
   "locId": "Sone 3",
   "vannforing": 117,
-  "autoSone": true,
-  "soneAvstandM": 184,
+  "autoSone": false,
+  "soneAvstandM": 229,
   "adkomstLat": 58.18761451417949,
   "adkomstLon": 7.530482648459737,
-  "km": 23.92
+  "km": 23.89
  },
  {
   "id": "M-047",
-  "lat": 58.192336,
-  "lon": 7.534534,
+  "lat": 58.191946,
+  "lon": 7.533885,
   "file": "Sone3_20210708_0650_2.jpg",
   "caption": "Sone 3",
   "zone": "Sone 3",
@@ -700,16 +700,16 @@
   "timeUTC": "04:50",
   "locId": "Sone 3",
   "vannforing": 117,
-  "autoSone": true,
-  "soneAvstandM": 184,
+  "autoSone": false,
+  "soneAvstandM": 230,
   "adkomstLat": 58.18761451417949,
   "adkomstLon": 7.530482648459737,
-  "km": 23.92
+  "km": 23.88
  },
  {
   "id": "M-048",
-  "lat": 58.192336,
-  "lon": 7.534534,
+  "lat": 58.191915,
+  "lon": 7.53388,
   "file": "Sone3_20210708_0650_3.jpg",
   "caption": "Sone 3",
   "zone": "Sone 3",
@@ -717,11 +717,11 @@
   "timeUTC": "04:50",
   "locId": "Sone 3",
   "vannforing": 117,
-  "autoSone": true,
-  "soneAvstandM": 184,
+  "autoSone": false,
+  "soneAvstandM": 231,
   "adkomstLat": 58.18761451417949,
   "adkomstLon": 7.530482648459737,
-  "km": 23.92
+  "km": 23.88
  },
  {
   "id": "M-049",
@@ -943,8 +943,8 @@
  },
  {
   "id": "M-063",
-  "lat": 58.116332,
-  "lon": 7.528132,
+  "lat": 58.11663,
+  "lon": 7.528086,
   "file": "GrimefossenA_20210708_0808.jpg",
   "caption": "Grimefossen A",
   "zone": "Grimefossen A",
@@ -952,14 +952,14 @@
   "timeUTC": "06:08",
   "locId": "Grimefossen A",
   "vannforing": 124.4,
-  "autoSone": true,
-  "soneAvstandM": 30,
-  "km": 13.35
+  "autoSone": false,
+  "soneAvstandM": 23,
+  "km": 13.36
  },
  {
   "id": "M-064",
-  "lat": 58.116332,
-  "lon": 7.528132,
+  "lat": 58.116611,
+  "lon": 7.528118,
   "file": "GrimefossenA_20210708_0808_2.jpg",
   "caption": "Grimefossen A",
   "zone": "Grimefossen A",
@@ -967,9 +967,9 @@
   "timeUTC": "06:08",
   "locId": "Grimefossen A",
   "vannforing": 124.4,
-  "autoSone": true,
-  "soneAvstandM": 30,
-  "km": 13.35
+  "autoSone": false,
+  "soneAvstandM": 20,
+  "km": 13.36
  },
  {
   "id": "M-065",
@@ -2305,23 +2305,23 @@
  },
  {
   "id": "M-149",
-  "lat": 58.112615,
-  "lon": 7.536938,
+  "lat": 58.112617,
+  "lon": 7.536785,
   "file": "BringsdalB_20220729_1828.jpg",
   "caption": "Bringsdal B",
-  "zone": "Bringsdal B",
+  "zone": "Fuskeland B",
   "dateISO": "2022-07-29",
   "timeUTC": "16:28",
-  "locId": "Bringsdal B",
+  "locId": "Fuskeland B",
   "vannforing": 24,
-  "autoSone": true,
-  "soneAvstandM": 32,
+  "autoSone": false,
+  "soneAvstandM": 138,
   "km": 12.63
  },
  {
   "id": "M-150",
-  "lat": 58.10399,
-  "lon": 7.534359,
+  "lat": 58.103978,
+  "lon": 7.533915,
   "file": "FuskelandunderNoedingfossen_20220810_1114.jpg",
   "caption": "Fuskeland under Nødingfossen",
   "zone": "Fuskeland under Nødingfossen",
@@ -2329,8 +2329,8 @@
   "timeUTC": "09:14",
   "locId": "Fuskeland under Nødingfossen",
   "vannforing": 25,
-  "autoSone": true,
-  "soneAvstandM": 68,
+  "autoSone": false,
+  "soneAvstandM": 43,
   "adkomstLat": 58.10390255693724,
   "adkomstLon": 7.533198122436037,
   "km": 11.51
@@ -2338,7 +2338,7 @@
  {
   "id": "M-151",
   "lat": 58.10399,
-  "lon": 7.534359,
+  "lon": 7.533928,
   "file": "FuskelandunderNoedingfossen_20220810_1114_2.jpg",
   "caption": "Fuskeland under Nødingfossen",
   "zone": "Fuskeland under Nødingfossen",
@@ -2346,16 +2346,16 @@
   "timeUTC": "09:14",
   "locId": "Fuskeland under Nødingfossen",
   "vannforing": 25,
-  "autoSone": true,
-  "soneAvstandM": 68,
+  "autoSone": false,
+  "soneAvstandM": 43,
   "adkomstLat": 58.10390255693724,
   "adkomstLon": 7.533198122436037,
-  "km": 11.51
+  "km": 11.52
  },
  {
   "id": "M-152",
-  "lat": 58.10399,
-  "lon": 7.534359,
+  "lat": 58.103981,
+  "lon": 7.533925,
   "file": "FuskelandunderNoedingfossen_20220810_1114_3.jpg",
   "caption": "Fuskeland under Nødingfossen",
   "zone": "Fuskeland under Nødingfossen",
@@ -2363,16 +2363,16 @@
   "timeUTC": "09:14",
   "locId": "Fuskeland under Nødingfossen",
   "vannforing": 25,
-  "autoSone": true,
-  "soneAvstandM": 68,
+  "autoSone": false,
+  "soneAvstandM": 43,
   "adkomstLat": 58.10390255693724,
   "adkomstLon": 7.533198122436037,
   "km": 11.51
  },
  {
   "id": "M-153",
-  "lat": 58.10399,
-  "lon": 7.534359,
+  "lat": 58.103981,
+  "lon": 7.533928,
   "file": "FuskelandunderNoedingfossen_20220810_1114_4.jpg",
   "caption": "Fuskeland under Nødingfossen",
   "zone": "Fuskeland under Nødingfossen",
@@ -2380,8 +2380,8 @@
   "timeUTC": "09:14",
   "locId": "Fuskeland under Nødingfossen",
   "vannforing": 25,
-  "autoSone": true,
-  "soneAvstandM": 68,
+  "autoSone": false,
+  "soneAvstandM": 43,
   "adkomstLat": 58.10390255693724,
   "adkomstLon": 7.533198122436037,
   "km": 11.51
@@ -2613,17 +2613,17 @@
  },
  {
   "id": "M-169",
-  "lat": 58.111354,
-  "lon": 7.535465,
+  "lat": 58.111349,
+  "lon": 7.535537,
   "file": "BringsdalB_20220810_1155.jpg",
   "caption": "Bringsdal B",
-  "zone": "Bringsdal B",
+  "zone": "Bringsdal A",
   "dateISO": "2022-08-10",
   "timeUTC": "09:55",
-  "locId": "Bringsdal B",
+  "locId": "Bringsdal A",
   "vannforing": 25.1,
-  "autoSone": true,
-  "soneAvstandM": 53,
+  "autoSone": false,
+  "soneAvstandM": 50,
   "km": 12.35
  },
  {
@@ -3575,8 +3575,8 @@
  },
  {
   "id": "M-231",
-  "lat": 58.156006,
-  "lon": 7.551648,
+  "lat": 58.155906,
+  "lon": 7.551454,
   "file": "Sone3_20230525_2017.jpg",
   "caption": "Sone 3",
   "zone": "Sone 3",
@@ -3584,9 +3584,9 @@
   "timeUTC": "18:17",
   "locId": "Sone 3",
   "vannforing": 104.5,
-  "autoSone": true,
-  "soneAvstandM": 67,
-  "km": 18.38
+  "autoSone": false,
+  "soneAvstandM": 54,
+  "km": 18.37
  },
  {
   "id": "M-232",
@@ -4385,8 +4385,8 @@
  },
  {
   "id": "M-283",
-  "lat": 58.154483,
-  "lon": 7.55211,
+  "lat": 58.154482,
+  "lon": 7.552301,
   "file": "Sone3_20230831_1751.jpg",
   "caption": "Sone 3",
   "zone": "Sone 3",
@@ -4394,9 +4394,9 @@
   "timeUTC": "15:51",
   "locId": "Sone 3",
   "vannforing": 91.2,
-  "autoSone": true,
-  "soneAvstandM": 63,
-  "km": 18.21
+  "autoSone": false,
+  "soneAvstandM": 74,
+  "km": 18.2
  },
  {
   "id": "M-284",
@@ -5223,8 +5223,8 @@
  },
  {
   "id": "M-337",
-  "lat": 58.333156,
-  "lon": 7.531039,
+  "lat": 58.333432,
+  "lon": 7.530538,
   "file": "Sone4_20250613_1800.jpg",
   "caption": "Sone 4",
   "zone": "Sone 4",
@@ -5232,9 +5232,9 @@
   "timeUTC": "16:00",
   "locId": "Sone 4",
   "vannforing": 36.5,
-  "autoSone": true,
-  "soneAvstandM": 146,
-  "km": 40.87
+  "autoSone": false,
+  "soneAvstandM": 178,
+  "km": 40.9
  },
  {
   "id": "M-338",
@@ -5272,8 +5272,8 @@
  },
  {
   "id": "M-340",
-  "lat": 58.139781,
-  "lon": 7.543603,
+  "lat": 58.139798,
+  "lon": 7.543292,
   "file": "HaugeB1_20250704_1949.jpg",
   "caption": "Hauge B1",
   "zone": "Hauge B1",
@@ -5281,8 +5281,8 @@
   "timeUTC": "17:49",
   "locId": "Hauge B1",
   "vannforing": 35.6,
-  "autoSone": true,
-  "soneAvstandM": 47,
+  "autoSone": false,
+  "soneAvstandM": 30,
   "km": 16.36
  },
  {
