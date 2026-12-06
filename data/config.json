@@ -88,7 +88,14 @@
       "kant": 0.9,
       "kantDempet": 0.9,
       "bredde": 2,
-      "breddeValgt": 3
+      "breddeValgt": 3,
+      "linjeBredde": 6,
+      "linjeBreddeValgt": 9,
+      "linjeSynlig": 1,
+      "linjeDempet": 0.6,
+      "hvitKantBredde": 10,
+      "hvitKant": 0.95,
+      "skiftZoom": 13
     },
     "otra": {
       "fyll": 0.25,
