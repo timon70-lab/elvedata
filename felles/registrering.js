@@ -63,8 +63,7 @@
     '.reg-skjema .lagre{background:#276749;color:#fff;} .reg-skjema .avbryt{background:#e2e8f0;color:#1a202c;}',
     '.reg-melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10001;background:#1a202c;color:#fff;padding:9px 14px;border-radius:8px;font-size:0.8rem;max-width:calc(100vw - 32px);box-shadow:0 4px 14px rgba(0,0,0,0.3);}',
     '.reg-pin{width:14px;height:14px;border-radius:50%;background:#ed8936;border:2px solid #fff;box-shadow:0 0 0 1px #1a202c;}',
-    '.reg-pin.ko{background:#a0aec0;}',
-    '.reg-pin.behandlet{background:#68d391;}'
+    '.reg-pin.ko{background:#a0aec0;}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -167,8 +166,10 @@
     if (!lag) lag = L.layerGroup().addTo(m);
     lag.clearLayers();
     var e = elv();
-    var alle = sisteListe.filter(function (p) { return p.elv === e && p.status !== 'slettet'; })
-      .map(function (p) { return [p, p.status === 'behandlet' ? 'behandlet' : '']; })
+    // Behandlede punkter er gjort om til ekte data og vises ikke lenger: de ligger over
+    // bildeikonene. De finnes fortsatt i adminpanelet (filter «Behandlet»).
+    var alle = sisteListe.filter(function (p) { return p.elv === e && p.status !== 'slettet' && p.status !== 'behandlet'; })
+      .map(function (p) { return [p, '']; })
       .concat(lesKo().filter(function (p) { return p.elv === e; }).map(function (p) { return [p, 'ko']; }));
     alle.forEach(function (par) {
       var p = par[0];
@@ -183,14 +184,14 @@
       if (p.bilde) {
         var bf = finnBilde(p.bilde);
         bildeTekst = 'Bilde ' + p.bilde + (bf ? ' · ligger i dag ' + avstandM([bf.lat, bf.lon], [p.lat, p.lon]) + ' m unna' : ' · finnes ikke i denne elva');
-        if (bf && par[1] !== 'behandlet') {
+        if (bf) {
           L.polyline([[bf.lat, bf.lon], [p.lat, p.lon]], { color: '#ed8936', weight: 2, dashArray: '5,6', interactive: false }).addTo(lag);
         }
       }
       [bildeTekst, p.sone || 'Ingen sone', p.kommentar || '',
        new Date(p.registrert).toLocaleString('no-NO', { dateStyle: 'short', timeStyle: 'short' })
          + (p.noyaktighet_m ? ' · GPS ±' + p.noyaktighet_m + ' m' : ' · plassert i kartet')
-         + (par[1] === 'ko' ? ' · i kø' : par[1] === 'behandlet' ? ' · behandlet' : '')
+         + (par[1] === 'ko' ? ' · i kø' : '')
       ].forEach(function (t) { if (!t) return; var d = document.createElement('div'); d.textContent = t; d.style.marginTop = '3px'; div.appendChild(d); });
       mk.bindPopup(div);
       mk.addTo(lag);
