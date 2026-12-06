@@ -133,8 +133,6 @@ h1 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spa
 .kilde-mer.apen .km-full { display:inline; color:#333; }
 .kart-melding { position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:1000; background:rgba(26,32,44,.88); color:#fff; font-size:.74rem; padding:6px 10px; border-radius:6px; pointer-events:none; max-width:80%; text-align:center; }
 .bl-btn:focus-visible { outline:2px solid #9ae6b4; outline-offset:-2px; }
-/* Flyfoto er mørkt: gi sonekantene litt mer trøkk så de synes */
-#map.bl-foto:not(.lav-zoom) .leaflet-soneflater-pane path { stroke-width:2.5px; }
 .leaflet-soneflater-pane path:focus { outline: none; } /* nettleserens fokusramme rundt klikket sonepolygon */
 
 .photo-panel { width: 100%; max-width: 480px; background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-top: 14px; display: none; }
@@ -1063,7 +1061,6 @@ function setBaseLayer(id) {
     ny.addTo(map);
   }
   startPreload();
-  document.getElementById('map').classList.toggle('bl-foto', id === 'foto');
   document.querySelectorAll('.bl-btn').forEach(b => {
     const on = b.dataset.bl === id;
     b.classList.toggle('on', on);
@@ -3256,7 +3253,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v0.081</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v0.082</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
