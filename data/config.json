@@ -105,5 +105,20 @@
       "kantDempet": 0.9,
       "bredde": 2
     }
+  },
+  "ikon": {
+    "default": {
+      "foto": 16,
+      "fotoValgt": 24,
+      "video": 20,
+      "sone": 30,
+      "soneLiten": 24,
+      "soneValgt": 36,
+      "slutt": 21,
+      "sted": 24,
+      "desinf": 22,
+      "hendelse": 26,
+      "posisjon": 14
+    }
   }
 }

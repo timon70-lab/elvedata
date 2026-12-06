@@ -90,9 +90,15 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
 .param-row { display: flex; gap: 16px; margin-top: 8px; }
 .param-row label { font-size: 0.75rem; color: #475569; display: flex; align-items: center; gap: 6px; }
 .param-row input { width: 64px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.8rem; }
-#status, #polyStatus { font-size: 0.8rem; margin-top: 10px; min-height: 1.2em; }
-#status.ok, #polyStatus.ok { color: #276749; }
-#status.err, #polyStatus.err { color: #c53030; }
+#status, #polyStatus, #ikonStatus { font-size: 0.8rem; margin-top: 10px; min-height: 1.2em; }
+#status.ok, #polyStatus.ok, #ikonStatus.ok { color: #276749; }
+#status.err, #polyStatus.err, #ikonStatus.err { color: #c53030; }
+.ikon-forh { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; max-width: 520px; margin: 12px 0 4px;
+  padding: 14px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #dfe8d2; }
+.ikon-forh figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 44px; }
+.ikon-forh figcaption { font-size: 0.62rem; color: #475569; font-weight: 600; text-align: center; line-height: 1.2; }
+.ikon-forh .ikf-bilde { display: flex; align-items: center; justify-content: center; min-height: 40px; }
+.ikon-forh svg { display: block; }
 .poly-rad { display: grid; grid-template-columns: 170px 1fr 64px 52px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
 .poly-rad label { margin: 0; font-size: 0.78rem; }
 .poly-rad input[type=number] { width: 64px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.8rem; }
@@ -732,6 +738,26 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
 </div>
 </details>
 
+<details class="card-details" id="ikonDetails">
+  <summary>📍 Ikoner i kartet <span class="sum-hint">(størrelse på foto, video, soner og punkter)</span></summary>
+<div class="card">
+  <h2>📍 Ikoner i kartet</h2>
+  <div class="hint" style="margin-bottom:10px">Størrelsen på ikonene i elvekartene, i piksler. «Standard» gjelder alle elver.
+    Velg en elv for å overstyre enkeltverdier bare der. Tegningen inne i ikonet (kamera, scoretall, kant) skaleres med.
+    Foreløpig er det bare Otra som leser disse verdiene.</div>
+  <label for="ikonElv">Gjelder</label>
+  <select id="ikonElv" onchange="renderIkon()" style="margin-bottom:6px"></select>
+  <div id="ikonFelt"><div class="hint">Laster config …</div></div>
+  <div id="ikonForh" class="ikon-forh" role="img" aria-label="Forhåndsvisning av ikonene i riktig størrelse"></div>
+  <div class="hint">Forhåndsvisning i riktig størrelse, på en kartfarget bakgrunn.</div>
+  <div class="save-row">
+    <button id="ikonSave" onclick="saveConfig('ikonStatus', 'ikonSave', 'Oppdater ikonstørrelser via admin')" disabled>💾 Lagre til GitHub</button>
+    <button class="secondary" id="ikonNull" onclick="ikonNullstill()">Bruk standard for denne elva</button>
+  </div>
+  <div id="ikonStatus"></div>
+</div>
+</details>
+
 <details class="card-details" id="settingsDetails">
   <summary>🔑 Nøkler og tilgang <span class="sum-hint">(GitHub-token · NVE-nøkkel)</span></summary>
 <div class="card">
@@ -800,13 +826,17 @@ async function loadConfig() {
     config = JSON.parse(raw);
     renderRivers();
     renderPoly();
+    renderIkon();
     document.getElementById('saveBtn').disabled = false;
     document.getElementById('polySave').disabled = false;
+    document.getElementById('ikonSave').disabled = false;
     setStatus('Config lastet. ✓', false);
     setStatus('', false, 'polyStatus');
+    setStatus('', false, 'ikonStatus');
   } catch (e) {
     setStatus('Kunne ikke hente config: ' + e.message, true);
     setStatus('Kunne ikke hente config: ' + e.message, true, 'polyStatus');
+    setStatus('Kunne ikke hente config: ' + e.message, true, 'ikonStatus');
   }
 }
 
@@ -1029,6 +1059,126 @@ function polyForh() {
     }).join('')
     + `<text x="12" y="140" font-size="10" fill="#64748b">Oversikt (under zoom ${v('skiftZoom')})</text>`
     + `<text x="12" y="16" font-size="10" fill="#64748b">Nærvisning (zoom ${v('skiftZoom')} og innover)</text>`;
+}
+
+/* ---------- Ikonstørrelser (data/config.json → ikon) ---------- */
+// Samme oppbygning som polygonkortet: ikon.default for alle elver, ikon.{elv} overstyrer enkeltverdier.
+const IKON_STD = { foto: 16, fotoValgt: 24, video: 20, sone: 30, soneLiten: 24, soneValgt: 36, slutt: 21,
+  sted: 24, desinf: 22, hendelse: 26, posisjon: 14 };
+// [nøkkel, navn, min, maks, steg] – en streng alene er en gruppeoverskrift.
+const IKON_FELT = [
+  'Bilder og video',
+  ['foto',      'Foto',                           8, 48, 1],
+  ['fotoValgt', 'Foto, valgt bilde',              8, 48, 1],
+  ['video',     'Video',                          8, 48, 1],
+  'Soner',
+  ['sone',      'Sonemarkør med score',           12, 60, 1],
+  ['soneLiten', 'Sonemarkør på sonelinja',        12, 60, 1],
+  ['soneValgt', 'Sonemarkør, valgt sone',         12, 60, 1],
+  ['slutt',     'Sonens sluttpunkt',              8, 48, 1],
+  'Punkter',
+  ['sted',      'Parkering og andre steder',      12, 48, 1],
+  ['desinf',    'Desinfeksjonspost',              12, 48, 1],
+  ['hendelse',  'Hendelse (varseltrekant)',       12, 48, 1],
+  ['posisjon',  '«Du er her»-prikken (diameter)', 6, 32, 1]
+];
+const IKON_FELT_VERDI = IKON_FELT.filter(f => Array.isArray(f));
+
+function ikonElv() { return document.getElementById('ikonElv').value || 'default'; }
+function ikonVerdi(elv, k) {
+  const p = (config && config.ikon) || {};
+  const o = (p[elv] || {})[k], d = (p.default || {})[k];
+  return isFinite(o) ? o : (isFinite(d) ? d : IKON_STD[k]);
+}
+function ikonEgen(elv, k) {
+  const p = (config && config.ikon) || {};
+  return elv !== 'default' && p[elv] != null && isFinite(p[elv][k]);
+}
+
+function renderIkon() {
+  if (!config) return;
+  const sel = document.getElementById('ikonElv');
+  if (!sel.options.length) {
+    sel.innerHTML = POLY_ELVER.map(e => `<option value="${e}">${e === 'default' ? 'Standard (alle elver)' : e[0].toUpperCase() + e.slice(1)}</option>`).join('');
+  }
+  const elv = ikonElv();
+  document.getElementById('ikonFelt').innerHTML = IKON_FELT.map(f => {
+    if (!Array.isArray(f)) return `<div class="poly-gruppe">${f}</div>`;
+    const [k, navn, min, max, steg] = f;
+    const v = ikonVerdi(elv, k);
+    const kilde = elv === 'default' ? '' : (ikonEgen(elv, k) ? '<span class="poly-kilde egen">egen</span>' : '<span class="poly-kilde">standard</span>');
+    return `<div class="poly-rad">
+      <label for="ikon_${k}">${navn} (px)</label>
+      <input type="range" id="ikonR_${k}" min="${min}" max="${max}" step="${steg}" value="${v}" oninput="onIkon('${k}', this.value)" aria-label="${navn}">
+      <input type="number" id="ikon_${k}" min="${min}" max="${max}" step="${steg}" value="${v}" oninput="onIkon('${k}', this.value)">
+      <span id="ikonK_${k}">${kilde}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('ikonNull').style.display = elv === 'default' ? 'none' : '';
+  ikonForh();
+}
+
+function onIkon(k, val) {
+  const n = parseFloat(val);
+  const f = IKON_FELT_VERDI.find(x => x[0] === k);
+  if (!isFinite(n) || !Number.isInteger(n) || n < f[2] || n > f[3]) return;
+  const elv = ikonElv();
+  if (!config.ikon) config.ikon = {};
+  if (!config.ikon.default) config.ikon.default = Object.assign({}, IKON_STD);
+  if (!config.ikon[elv]) config.ikon[elv] = {};
+  config.ikon[elv][k] = n;
+  document.getElementById('ikonR_' + k).value = n;
+  if (document.activeElement !== document.getElementById('ikon_' + k)) document.getElementById('ikon_' + k).value = n;
+  if (elv !== 'default') document.getElementById('ikonK_' + k).innerHTML = '<span class="poly-kilde egen">egen</span>';
+  ikonForh();
+}
+
+function ikonNullstill() {
+  const elv = ikonElv();
+  if (elv === 'default' || !config || !config.ikon) return;
+  delete config.ikon[elv];
+  renderIkon();
+  setStatus('Bruker standardverdiene for ' + elv + '. Husk å lagre.', false, 'ikonStatus');
+}
+
+// Ikonene tegnes med samme markup som i elvekartene (makePhotoIcon, makeStartIcon osv.):
+// grunntegningen i viewBox, vist størrelse = verdien i px.
+function ikonForh() {
+  const elv = ikonElv(), v = k => ikonVerdi(elv, k);
+  const svg = (px, vb, innhold) => `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${vb} ${vb}">${innhold}</svg>`;
+  const foto = (px, aktiv) => {
+    const s = aktiv ? 24 : 16, r = aktiv ? 11 : 7;
+    return svg(px, s, (aktiv ? `<circle cx="${s/2}" cy="${s/2}" r="${r+3}" fill="none" stroke="white" stroke-width="2.5" opacity="0.6"/>` : '')
+      + `<circle cx="${s/2}" cy="${s/2}" r="${r}" fill="${aktiv ? '#276749' : '#0f2d4a'}" stroke="white" stroke-width="${aktiv ? 2.5 : 1.5}"/>`
+      + `<text x="${s/2}" y="${aktiv ? 17 : 11.5}" text-anchor="middle" fill="white" font-size="${aktiv ? 12 : 8}">📷</text>`);
+  };
+  const sone = (px, s, fs, sw, stroke, tall, farge) => svg(px, s,
+    `<circle cx="${s/2}" cy="${s/2}" r="${s/2-2}" fill="${farge}" stroke="${stroke}" stroke-width="${sw}"/>`
+    + `<text x="${s/2}" y="${s/2+fs*0.38}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="700" font-family="Segoe UI,sans-serif">${tall}</text>`);
+  const flaske = '<svg viewBox="0 0 24 24" style="width:68%;height:68%;display:block"><rect x="8" y="9.5" width="8" height="12.5" rx="1.5" fill="#90cdf4" stroke="#1a365d" stroke-width="1.3"/>'
+    + '<rect x="11" y="5" width="2" height="4.5" fill="#1a365d"/><rect x="8" y="2.5" width="8" height="2.6" rx="1.2" fill="#1a365d"/>'
+    + '<rect x="14" y="3.2" width="5.5" height="1.6" rx=".8" fill="#1a365d"/><rect x="8" y="14" width="8" height="4.5" fill="#fff"/></svg>';
+  const desinf = px => `<span style="box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:50%;background:#ed8936;border:2px solid #fff;box-shadow:0 0 0 1px #7b341e">${flaske}</span>`;
+  const sted = px => `<span style="box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:5px;background:#2b6cb0;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,0.35);color:#fff;font-weight:800;font-size:${Math.round(px*0.5)}px;line-height:1;font-family:Segoe UI,sans-serif">P</span>`;
+  const hendelse = px => `<span style="display:inline-block;line-height:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.35))"><svg width="${px}" height="${Math.round(px*0.92)}" viewBox="0 0 26 24">`
+    + '<path d="M13 1.6 L24.8 22.4 H1.2 Z" fill="#f6c343" stroke="#1a202c" stroke-width="1.6" stroke-linejoin="round"/>'
+    + '<rect x="11.8" y="7.5" width="2.4" height="8.5" rx="1.1" fill="#1a202c"/><circle cx="13" cy="19" r="1.5" fill="#1a202c"/></svg></span>';
+  const pos = px => `<span style="box-sizing:border-box;display:inline-block;width:${px + 2.5}px;height:${px + 2.5}px;border-radius:50%;background:#2b6cb0;border:2.5px solid #fff"></span>`;
+  const ikoner = [
+    ['Foto', foto(v('foto'), false)],
+    ['Foto, valgt', foto(v('fotoValgt'), true)],
+    ['Video', svg(v('video'), 20, '<circle cx="10" cy="10" r="9" fill="#c53030" stroke="white" stroke-width="1.5"/><polygon points="8,6 8,14 15,10" fill="white"/>')],
+    ['Sone', sone(v('sone'), 30, 10, 1.5, 'rgba(0,0,0,0.15)', '72', '#38a169')],
+    ['På linja', sone(v('soneLiten'), 24, 9, 2, '#fff', '72', '#38a169')],
+    ['Valgt sone', sone(v('soneValgt'), 36, 12, 2.5, '#fff', '72', '#38a169')],
+    ['Sluttpunkt', svg(v('slutt'), 21, '<circle cx="10.5" cy="10.5" r="8.5" fill="#38a169" stroke="#fff" stroke-width="2"/><line x1="6.5" y1="10.5" x2="14.5" y2="10.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>')],
+    ['Parkering', sted(v('sted'))],
+    ['Desinf.', desinf(v('desinf'))],
+    ['Hendelse', hendelse(v('hendelse'))],
+    ['Du er her', pos(v('posisjon'))]
+  ];
+  document.getElementById('ikonForh').innerHTML = ikoner.map(([navn, html]) =>
+    `<figure><div class="ikf-bilde">${html}</div><figcaption>${navn}</figcaption></figure>`).join('');
 }
 
 /* ---------- Videoregistrering ---------- */
