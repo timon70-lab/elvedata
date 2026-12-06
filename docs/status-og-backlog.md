@@ -69,7 +69,7 @@ Nøkler og tilgang.
 - Oversiktskart: sesongtotal eller nedtelling på stengte markører; «planleggingsmodus» i dashboard.
 - Turlogg / fangstregistrering — se `docs/ideer/turlogg.md`.
 - Kartløsning: **live i alle seks elver** (Otra v1.078 2026-11-17, deretter Mandalselva, Audna,
-  Tovdalselva, Sygna og Lygna til 2026-11-20). Testklonene `{elv}2` er slettet; `otra2` står igjen.
+  Tovdalselva, Sygna og Lygna til 2026-11-20). Testklonene `{elv}2` er slettet, `otra2` som den siste 2026-12-06.
   Gjenstår: admin kan ikke redigere `ukedager`/`steder_<elv>.json` og har ingen bryter for `stengt`;
   parkeringer og kortsalg for de fem andre elvene; offline-kart (på is). Tomme fliser:
   ingen funnet i de fem siste kartene (testet av Per Lasse 2026-11-21).

@@ -23,7 +23,7 @@ Detaljer ligger i egne filer — les dem når oppgaven berører temaet:
    Les ikke `.env`-innhold inn i svar.
    **Unntak (2026-11-17):** offentlige nettlesernøkler som er laget for å stå i nettsiden og
    bare gir tilgang til bakgrunnskart, kan stå i HTML. I dag gjelder det kun Esri-nøkkelen
-   `ESRI_KEY` i `otra/index.html`, `otra2/index.html`, `mandalselva/index.html` (fra 2026-11-18),
+   `ESRI_KEY` i `otra/index.html`, `mandalselva/index.html` (fra 2026-11-18),
    `audna/index.html` (fra 2026-11-18), `tovdalselva/index.html`, `sygna/index.html` (fra
    2026-11-19) og `lygna/index.html` (fra 2026-11-20), pluss en testklone `{elv}2/index.html`
    mens den finnes (ArcGIS Location Platform, «Public
@@ -140,17 +140,10 @@ grep -oE 'v[0-9]+\.[0-9]{3}' <fil>
   bare når admin-tokenet ligger i nettleseren, så vanlige brukere får den aldri. Punktene lagres
   i `punkter.json` i det private repoet `elvesona-tilbakemeldinger` og vises under
   «📍 Feltpunkter» i adminpanelet. De gjøres om til ekte data for hånd.
-- `otra2/index.html` — testklone av Otra (fra 2026-11-14): `noindex`, oransje TESTVERSJON-stripe,
-  uten GoatCounter, major 0, leser Otras datafiler. Nås kun med direkte lenke og skal ikke lenkes
-  fra noen side. Brukt til den store kartoppdateringen, som gikk live som `otra/index.html` v1.078
-  (2026-11-17). **Fra 2026-11-17 gjøres alle Otra-endringer direkte i `otra/index.html`.** otra2
-  brukes bare når Per Lasse uttrykkelig sier det, og holdes ikke lenger i takt med otra. Skal den
-  brukes igjen: kopier først `otra/index.html` → `otra2` med testmerkingen (`noindex`, stripe,
-  ingen GoatCounter, `SONER_URL = '../data/soner_otra2.geojson'`, toppavstand PC 34 px / mobil
-  24 px, `<h1>` «Otra 2 (test) · …» med `margin-top:14px`). Tilbake til otra: fjern
-  testmerkingen (også i `<h1>`), sett inn GoatCounter, bruk
-  `SONER_URL = '../data/soner_otra.geojson'`, toppavstand PC 16 px / mobil 8 px. Polygonfil for
-  klonen: `python scripts/sonepolygoner.py otra --ut soner_otra2.geojson`.
+- `otra2/index.html` — testklone av Otra (2026-11-14 – 2026-12-06), brukt til den store
+  kartoppdateringen som gikk live som `otra/index.html` v1.078. **Slettet 2026-12-06** sammen med
+  `data/soner_otra2.geojson`. Alle Otra-endringer gjøres direkte i `otra/index.html`. Trengs en ny
+  klone, følg «Ny testklone ved store endringer» under.
 - **Det nye kartet i alle seks elver (2026-11-17 – 2026-11-20).** Mandalselva, Audna, Tovdalselva,
   Sygna og Lygna fikk Otra-kartet (kartlag, PC/mobil-oppsett, sonepolygoner, delbare lenker,
   «Hvor er jeg?») via testklonene `{elv}2`, som ble slettet 2026-11-21. Alle endringer gjøres
@@ -169,7 +162,7 @@ grep -oE 'v[0-9]+\.[0-9]{3}' <fil>
   under regel 1 og i `robots.txt`. Tilbake til live: fjern testmerkingen (også `<h1>`), sett inn
   GoatCounter, toppavstand PC 16 px / mobil 8 px. Slett klonen når endringen er live.
 - `vilkar/index.html` — vilkår for bruk (påkrevd av Esri-avtalen for flyfoto). Lenket fra
-  bunnteksten i alle seks elvekart og otra2.
+  bunnteksten i alle seks elvekart.
 
 ### Logo og favicon
 
