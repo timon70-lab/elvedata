@@ -82,12 +82,12 @@
   },
   "polygon": {
     "default": {
-      "fyll": 0.22,
-      "fyllValgt": 0.35,
-      "fyllDempet": 0.08,
+      "fyll": 0.25,
+      "fyllValgt": 0.4,
+      "fyllDempet": 0.2,
       "kant": 0.9,
-      "kantDempet": 0.5,
-      "bredde": 1.5,
+      "kantDempet": 0.9,
+      "bredde": 2,
       "breddeValgt": 3
     },
     "otra": {
