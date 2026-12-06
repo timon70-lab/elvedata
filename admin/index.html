@@ -647,6 +647,7 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
   <div class="fb-filter" id="ptFilter" style="display:none">
     <select id="ptFType" onchange="ptRender()">
       <option value="">Alle typer</option>
+      <option value="bilde">📷 Bildeposisjon</option>
       <option value="grense">🚩 Sonegrense / skilt</option>
       <option value="parkering">🅿️ Parkering</option>
       <option value="desinfisering">🧴 Desinfisering</option>
@@ -1840,7 +1841,7 @@ async function fbSlett(id) {
    Skrives av felles/registrering.js (elvekartene) til punkter.json i det private repoet.
    Vises med textContent, aldri innerHTML. */
 const PT_PATH = 'punkter.json';
-const PT_TYPER = { grense: '🚩 Sonegrense / skilt', parkering: '🅿️ Parkering', desinfisering: '🧴 Desinfisering', kortsalg: '🎫 Kortsalg', annet: '📝 Annet' };
+const PT_TYPER = { bilde: '📷 Bildeposisjon', grense: '🚩 Sonegrense / skilt', parkering: '🅿️ Parkering', desinfisering: '🧴 Desinfisering', kortsalg: '🎫 Kortsalg', annet: '📝 Annet' };
 let ptListe = [];
 
 function ptStatus(msg, isErr) {
@@ -1898,6 +1899,7 @@ function ptRender() {
     hdr.appendChild(fbEl('span', null, isNaN(d) ? '' : d.toLocaleString('no-NO', { dateStyle: 'short', timeStyle: 'short' })));
     hdr.appendChild(fbEl('span', 'fb-st ' + (p.status || 'ny'), p.status || 'ny'));
     row.appendChild(hdr);
+    if (p.bilde) row.appendChild(fbEl('div', 'fb-txt', '📷 Bilde ' + p.bilde + ' skal flyttes hit.'));
     if (p.kommentar) row.appendChild(fbEl('div', 'fb-txt', p.kommentar));
 
     const koord = p.lat + ', ' + p.lon;

@@ -20,6 +20,7 @@
   var KO_KEY = 'elvesona_punkt_ko';
   var API = 'https://api.github.com/repos/timon70-lab/elvesona-tilbakemeldinger/contents/punkter.json';
   var TYPER = {
+    bilde: '📷 Bildeposisjon',
     grense: '🚩 Sonegrense / skilt',
     parkering: '🅿️ Parkering',
     desinfisering: '🧴 Desinfisering',
@@ -53,8 +54,10 @@
     '.reg-skjema h3{margin:0 0 4px;font-size:1rem;}',
     '.reg-skjema .reg-pos{font-size:0.72rem;color:#4a5568;margin-bottom:10px;}',
     '.reg-skjema label{display:block;font-size:0.72rem;font-weight:700;margin:10px 0 4px;color:#2d3748;}',
-    '.reg-skjema select,.reg-skjema textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border:1px solid #cbd5e0;border-radius:6px;}',
+    '.reg-skjema select,.reg-skjema textarea,.reg-skjema input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border:1px solid #cbd5e0;border-radius:6px;}',
     '.reg-skjema textarea{min-height:90px;resize:vertical;}',
+    '.reg-skjema .reg-info{font-size:0.72rem;color:#4a5568;margin-top:4px;min-height:1em;}',
+    '.reg-skjema .reg-info.feil{color:#c53030;font-weight:700;}',
     '.reg-skjema .reg-knapper{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}',
     '.reg-skjema .reg-knapper button{border:none;border-radius:6px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit;}',
     '.reg-skjema .lagre{background:#276749;color:#fff;} .reg-skjema .avbryt{background:#e2e8f0;color:#1a202c;}',
@@ -75,6 +78,25 @@
     clearTimeout(meldTimer);
     meldTimer = setTimeout(function () { meldEl.remove(); }, ms || 4000);
   }
+
+  // ---------------------------------------------------------------- bilder
+  // Bildet som vises i bildepanelet akkurat nå (ikke video), eller null.
+  function aktivtBilde() {
+    var panel = document.getElementById('photoPanel');
+    if (!panel || !panel.classList.contains('visible')) return null;
+    var liste = g('_activeZoneMedia'), i = g('_activeMediaIdx');
+    var m = liste && liste[i];
+    return (m && m.mtype !== 'video' && m.id) ? m : null;
+  }
+  function finnBilde(id) {
+    var alle = g('PHOTOS') || [];
+    id = String(id || '').trim().toUpperCase();
+    for (var i = 0; i < alle.length; i++) if (String(alle[i].id).toUpperCase() === id) return alle[i];
+    return null;
+  }
+  function avstandM(a, b) { return Math.round(L.latLng(a[0], a[1]).distanceTo(L.latLng(b[0], b[1]))); }
+  // Husk bildet som var åpent da markeringen startet, i tilfelle panelet lukkes underveis.
+  var sisteBilde = null;
 
   // ---------------------------------------------------------------- kø og GitHub
   function lesKo() { try { return JSON.parse(localStorage.getItem(KO_KEY) || '[]'); } catch (e) { return []; } }
@@ -157,7 +179,15 @@
       var div = document.createElement('div');
       div.style.cssText = 'font-size:0.75rem;max-width:230px;';
       var b = document.createElement('b'); b.textContent = TYPER[p.type] || p.type; div.appendChild(b);
-      [p.sone || 'Ingen sone', p.kommentar || '',
+      var bildeTekst = '';
+      if (p.bilde) {
+        var bf = finnBilde(p.bilde);
+        bildeTekst = 'Bilde ' + p.bilde + (bf ? ' · ligger i dag ' + avstandM([bf.lat, bf.lon], [p.lat, p.lon]) + ' m unna' : ' · finnes ikke i denne elva');
+        if (bf && par[1] !== 'behandlet') {
+          L.polyline([[bf.lat, bf.lon], [p.lat, p.lon]], { color: '#ed8936', weight: 2, dashArray: '5,6', interactive: false }).addTo(lag);
+        }
+      }
+      [bildeTekst, p.sone || 'Ingen sone', p.kommentar || '',
        new Date(p.registrert).toLocaleString('no-NO', { dateStyle: 'short', timeStyle: 'short' })
          + (p.noyaktighet_m ? ' · GPS ±' + p.noyaktighet_m + ' m' : ' · plassert i kartet')
          + (par[1] === 'ko' ? ' · i kø' : par[1] === 'behandlet' ? ' · behandlet' : '')
@@ -169,6 +199,8 @@
 
   // ---------------------------------------------------------------- skjema
   function apneSkjema(lat, lon, noyaktighet) {
+    var bildeNa = aktivtBilde() || sisteBilde;
+    sisteBilde = null;
     var finnSone = g('soneVedPunkt');
     var sone = (typeof finnSone === 'function' && finnSone(lat, lon)) || '';
     var soner = g('ZONES') || [];
@@ -183,6 +215,32 @@
     function felt(tekst, el) { var l = document.createElement('label'); l.textContent = tekst; f.appendChild(l); f.appendChild(el); return el; }
     var type = felt('Type', document.createElement('select'));
     Object.keys(TYPER).forEach(function (k) { type.add(new Option(TYPER[k], k)); });
+    type.value = bildeNa ? 'bilde' : 'grense';
+
+    // Bilde-ID: fylles ut fra bildet som er åpent, og kan skrives eller velges fra lista.
+    var bildeLbl = document.createElement('label'); bildeLbl.textContent = 'Bilde-ID';
+    var bildeInp = document.createElement('input');
+    bildeInp.type = 'text'; bildeInp.autocomplete = 'off'; bildeInp.placeholder = 'F.eks. O-001';
+    var dl = document.createElement('datalist'); dl.id = 'reg-bilder';
+    (g('PHOTOS') || []).forEach(function (ph) { if (ph.id) dl.appendChild(new Option(ph.zone + ' · ' + (ph.dateISO || ''), ph.id)); });
+    bildeInp.setAttribute('list', 'reg-bilder');
+    var bildeInfo = document.createElement('div'); bildeInfo.className = 'reg-info';
+    [bildeLbl, bildeInp, dl, bildeInfo].forEach(function (el) { f.appendChild(el); });
+    if (bildeNa) bildeInp.value = bildeNa.id;
+    function oppdaterBilde() {
+      var erBilde = type.value === 'bilde';
+      [bildeLbl, bildeInp, bildeInfo].forEach(function (el) { el.style.display = erBilde ? '' : 'none'; });
+      bildeInfo.className = 'reg-info';
+      if (!erBilde) return;
+      var bf = finnBilde(bildeInp.value);
+      bildeInfo.textContent = !bildeInp.value.trim() ? 'Åpne bildet i kartet først, eller skriv ID-en.'
+        : bf ? bf.zone + (bf.dateISO ? ' · ' + bf.dateISO : '') + ' · flyttes ' + avstandM([bf.lat, bf.lon], [lat, lon]) + ' m'
+        : 'Fant ikke ' + bildeInp.value.trim() + ' i denne elva.';
+    }
+    type.onchange = oppdaterBilde;
+    bildeInp.oninput = oppdaterBilde;
+    oppdaterBilde();
+
     var soneSel = felt('Sone', document.createElement('select'));
     soneSel.add(new Option('Ingen / usikker', ''));
     soner.forEach(function (z) { soneSel.add(new Option(z, z)); });
@@ -197,11 +255,23 @@
 
     avbryt.onclick = function () { bak.remove(); };
     lagre.onclick = function () {
+      var bildeId = null;
+      if (type.value === 'bilde') {
+        var bf = finnBilde(bildeInp.value);
+        if (!bf) {
+          bildeInfo.textContent = bildeInp.value.trim() ? 'Fant ikke ' + bildeInp.value.trim() + ' i denne elva.' : 'Skriv inn bilde-ID-en.';
+          bildeInfo.className = 'reg-info feil';
+          bildeInp.focus();
+          return;
+        }
+        bildeId = bf.id;
+      }
       var na = new Date();
       var p = {
         id: 'p' + na.toISOString().replace(/\D/g, '').slice(2, 14) + Math.random().toString(36).slice(2, 5),
         elv: elv(),
         type: type.value,
+        bilde: bildeId,
         sone: soneSel.value || null,
         lat: Math.round(lat * 1e6) / 1e6,
         lon: Math.round(lon * 1e6) / 1e6,
@@ -220,12 +290,13 @@
       sendKo();
     };
     rot().appendChild(bak);
-    kommentar.focus();
+    if (type.value === 'bilde' && !bildeInp.value) bildeInp.focus(); else if (type.value !== 'bilde') kommentar.focus();
   }
 
   // ---------------------------------------------------------------- markeringsmodus
   var beholder = null, knapp = null, gpsVakt = null;
   function startModus() {
+    sisteBilde = aktivtBilde();
     beholder.classList.add('reg-modus');
     knapp.textContent = '✕ Avslutt markering';
   }
