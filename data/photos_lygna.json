@@ -46,8 +46,8 @@
  },
  {
   "id": "L-004",
-  "lat": 58.155786,
-  "lon": 7.090069,
+  "lat": 58.156228,
+  "lon": 7.090151,
   "file": "Sone8Prestegaarden_20260830_1752.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -55,14 +55,14 @@
   "timeUTC": "15:52",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 126,
-  "km": 7.35
+  "autoSone": false,
+  "soneAvstandM": 128,
+  "km": 7.37
  },
  {
   "id": "L-005",
-  "lat": 58.155786,
-  "lon": 7.090069,
+  "lat": 58.156203,
+  "lon": 7.090076,
   "file": "Sone8Prestegaarden_20260830_1752_2.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -70,9 +70,9 @@
   "timeUTC": "15:52",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 126,
-  "km": 7.35
+  "autoSone": false,
+  "soneAvstandM": 124,
+  "km": 7.36
  },
  {
   "id": "L-006",
@@ -226,8 +226,8 @@
  },
  {
   "id": "L-016",
-  "lat": 58.156222,
-  "lon": 7.078639,
+  "lat": 58.156534,
+  "lon": 7.078999,
   "file": "Sone8Prestegaarden_20260830_1824.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -235,9 +235,9 @@
   "timeUTC": "16:24",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 547,
-  "km": 6.72
+  "autoSone": false,
+  "soneAvstandM": 528,
+  "km": 6.74
  },
  {
   "id": "L-017",
@@ -271,8 +271,8 @@
  },
  {
   "id": "L-019",
-  "lat": 58.156086,
-  "lon": 7.076217,
+  "lat": 58.156186,
+  "lon": 7.076129,
   "file": "Sone8Prestegaarden_20260830_1830.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -280,14 +280,14 @@
   "timeUTC": "16:30",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 688,
+  "autoSone": false,
+  "soneAvstandM": 694,
   "km": 6.55
  },
  {
   "id": "L-020",
-  "lat": 58.155867,
-  "lon": 7.075494,
+  "lat": 58.15607,
+  "lon": 7.075313,
   "file": "Sone8Prestegaarden_20260830_1831.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -295,14 +295,14 @@
   "timeUTC": "16:31",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 729,
+  "autoSone": false,
+  "soneAvstandM": 741,
   "km": 6.5
  },
  {
   "id": "L-021",
-  "lat": 58.155675,
-  "lon": 7.074744,
+  "lat": 58.155677,
+  "lon": 7.074412,
   "file": "Sone8Prestegaarden_20260830_1833.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -310,9 +310,9 @@
   "timeUTC": "16:33",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 772,
-  "km": 6.45
+  "autoSone": false,
+  "soneAvstandM": 791,
+  "km": 6.43
  },
  {
   "id": "L-022",
@@ -331,8 +331,8 @@
  },
  {
   "id": "L-023",
-  "lat": 58.155536,
-  "lon": 7.07485,
+  "lat": 58.155524,
+  "lon": 7.074021,
   "file": "Sone8Prestegaarden_20260830_1837.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -340,14 +340,14 @@
   "timeUTC": "16:37",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 764,
-  "km": 6.45
+  "autoSone": false,
+  "soneAvstandM": 813,
+  "km": 6.4
  },
  {
   "id": "L-024",
-  "lat": 58.155253,
-  "lon": 7.074964,
+  "lat": 58.154887,
+  "lon": 7.073178,
   "file": "Sone8Prestegaarden_20260830_1839.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -355,14 +355,14 @@
   "timeUTC": "16:39",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 756,
-  "km": 6.42
+  "autoSone": false,
+  "soneAvstandM": 858,
+  "km": 6.3
  },
  {
   "id": "L-025",
-  "lat": 58.154986,
-  "lon": 7.075075,
+  "lat": 58.15466,
+  "lon": 7.073452,
   "file": "Sone8Prestegaarden_20260830_1840.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -370,14 +370,14 @@
   "timeUTC": "16:40",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 747,
-  "km": 6.4
+  "autoSone": false,
+  "soneAvstandM": 840,
+  "km": 6.26
  },
  {
   "id": "L-026",
-  "lat": 58.154986,
-  "lon": 7.075075,
+  "lat": 58.154709,
+  "lon": 7.073436,
   "file": "Sone8Prestegaarden_20260830_1840_2.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -385,14 +385,14 @@
   "timeUTC": "16:40",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 747,
-  "km": 6.4
+  "autoSone": false,
+  "soneAvstandM": 842,
+  "km": 6.26
  },
  {
   "id": "L-027",
-  "lat": 58.154806,
-  "lon": 7.075128,
+  "lat": 58.154024,
+  "lon": 7.073135,
   "file": "Sone8Prestegaarden_20260830_1841.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -400,14 +400,14 @@
   "timeUTC": "16:41",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 743,
-  "km": 6.39
+  "autoSone": false,
+  "soneAvstandM": 854,
+  "km": 6.19
  },
  {
   "id": "L-028",
-  "lat": 58.154689,
-  "lon": 7.075447,
+  "lat": 58.153551,
+  "lon": 7.073784,
   "file": "Sone8Prestegaarden_20260830_1844.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -415,14 +415,14 @@
   "timeUTC": "16:44",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 723,
-  "km": 6.4
+  "autoSone": false,
+  "soneAvstandM": 813,
+  "km": 6.12
  },
  {
   "id": "L-029",
-  "lat": 58.153931,
-  "lon": 7.076672,
+  "lat": 58.153115,
+  "lon": 7.077207,
   "file": "Sone8Prestegaarden_20260830_1853.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -430,14 +430,14 @@
   "timeUTC": "16:53",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 646,
-  "km": 5.89
+  "autoSone": false,
+  "soneAvstandM": 609,
+  "km": 5.88
  },
  {
   "id": "L-030",
-  "lat": 58.153789,
-  "lon": 7.077203,
+  "lat": 58.153149,
+  "lon": 7.078521,
   "file": "Sone8Prestegaarden_20260830_1854.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -445,14 +445,14 @@
   "timeUTC": "16:54",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 614,
-  "km": 5.87
+  "autoSone": false,
+  "soneAvstandM": 533,
+  "km": 5.81
  },
  {
   "id": "L-031",
-  "lat": 58.15195,
-  "lon": 7.083217,
+  "lat": 58.151867,
+  "lon": 7.083199,
   "file": "Sone8Prestegaarden_20260830_1900.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -460,8 +460,8 @@
   "timeUTC": "17:00",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 249,
+  "autoSone": false,
+  "soneAvstandM": 250,
   "km": 5.51
  },
  {
@@ -511,8 +511,8 @@
  },
  {
   "id": "L-035",
-  "lat": 58.149575,
-  "lon": 7.086828,
+  "lat": 58.149291,
+  "lon": 7.08704,
   "file": "Sone8Prestegaarden_20260830_1915.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -520,14 +520,14 @@
   "timeUTC": "17:15",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 21,
-  "km": 5.15
+  "autoSone": false,
+  "soneAvstandM": 6,
+  "km": 5.13
  },
  {
   "id": "L-036",
-  "lat": 58.149575,
-  "lon": 7.086828,
+  "lat": 58.149333,
+  "lon": 7.087035,
   "file": "Sone8Prestegaarden_20260830_1915_2.jpg",
   "caption": "Sone 8 Prestegården",
   "zone": "Sone 8 Prestegården",
@@ -535,9 +535,9 @@
   "timeUTC": "17:15",
   "locId": "Sone 8 Prestegården",
   "vannforing": 0.4,
-  "autoSone": true,
-  "soneAvstandM": 21,
-  "km": 5.15
+  "autoSone": false,
+  "soneAvstandM": 7,
+  "km": 5.13
  },
  {
   "id": "L-037",
