@@ -751,22 +751,34 @@ const BOOM_DAYS = {"Sone 1": {"date": "2019-09-02", "count": 10, "flow": 30}, "S
 const REKORDLAKS_DATA = {"Sone 3": {"vekt": 13.0, "dato": "2017-06-15"}, "Sone 2": {"vekt": 12.5, "dato": "2024-07-11"}, "Teinefoss Fluefiske": {"vekt": 10.3, "dato": "2016-06-08"}, "Sone 4 og 5": {"vekt": 11.0, "dato": "2017-08-24"}, "Buhølen": {"vekt": 9.25, "dato": "2016-08-08"}, "Laksefoss": {"vekt": 7.2, "dato": "2017-08-10"}, "Sone 1": {"vekt": 7.0, "dato": "2017-09-11"}};
 let SCORE_CFG = { rate: 0.8, vol: 0.2, shrinkC: 15, shrinkCElv: 8, knee: 80 };   // fallback hvis config.json ikke kan hentes
 let SPARK_CFG = { max: 49, normal: 24 };   // fallback: P75 / median sesongvannføring
-// Utseendet på sonepolygonene: gjennomsiktighet (0–1) og kantbredde (px). Felles standard for
-// alle elver i config.json → polygon.default, og en elv kan overstyre enkeltverdier
-// (polygon.tovdalselva). Tallene her brukes hvis config.json ikke kan hentes. Settes i adminpanelet.
-let POLY_CFG = { fyll: 0.22, fyllValgt: 0.35, fyllDempet: 0.08, kant: 0.9, kantDempet: 0.5, bredde: 1.5, breddeValgt: 3 };
+// Utseendet på sonene i kartet. Felles standard for alle elver i config.json → polygon.default,
+// og en elv kan overstyre enkeltverdier (polygon.tovdalselva). Tallene her brukes hvis config.json ikke
+// kan hentes. Settes i adminpanelet.
+//   Polygonene (fra skiftZoom og innover): fyll*, kant* = gjennomsiktighet 0–1, bredde* = px.
+//   Sonelinjene i oversikten (under skiftZoom): linjeBredde* = px, linjeSynlig/linjeDempet = 0–1,
+//   hvitKantBredde/hvitKant = den hvite kanten under linjene.
+//   skiftZoom = zoomnivået der kartet går fra linjer til polygoner og sonenavn (LABEL_ZOOM_THRESHOLD).
+let POLY_CFG = { fyll: 0.22, fyllValgt: 0.35, fyllDempet: 0.08, kant: 0.9, kantDempet: 0.5, bredde: 1.5, breddeValgt: 3,
+  linjeBredde: 6, linjeBreddeValgt: 9, linjeSynlig: 1, linjeDempet: 0.6, hvitKantBredde: 10, hvitKant: 0.95, skiftZoom: 13 };
+function polyGyldig(k, v) {
+  if (typeof v !== 'number' || !isFinite(v)) return false;
+  if (k === 'skiftZoom') return Number.isInteger(v) && v >= 8 && v <= 18;
+  if (/bredde/i.test(k)) return v >= 0 && v <= 30;
+  return v >= 0 && v <= 1;
+}
 function lesPolyCfg(cfg) {
   const p = cfg && cfg.polygon;
   if (!p) return false;
   const ny = Object.assign({}, POLY_CFG);
   [p.default, p.tovdalselva].forEach(kilde => {
     if (!kilde) return;
-    Object.keys(ny).forEach(k => {
-      const v = kilde[k];
-      if (typeof v === 'number' && isFinite(v) && v >= 0 && v <= (k.startsWith('bredde') ? 20 : 1)) ny[k] = v;
-    });
+    Object.keys(ny).forEach(k => { if (polyGyldig(k, kilde[k])) ny[k] = kilde[k]; });
   });
   POLY_CFG = ny;
+  LABEL_ZOOM_THRESHOLD = ny.skiftZoom;
+  // Kartet kan allerede være tegnet med gammel terskel: kjør zoomhåndtererne på nytt, så
+  // oversiktsmodus, sonenavn og punktene følger den nye terskelen.
+  if (map) map.fire('zoomend');
   return true;
 }
 fetch('../data/config.json', { cache: 'no-cache' })
@@ -818,7 +830,7 @@ function activeConsts() {
 let activeZone = null;
 let map = null;
 let mapLayers = {};
-const LABEL_ZOOM_THRESHOLD = 13; // Sonenavn-etiketter vises først fra dette zoomnivået
+let LABEL_ZOOM_THRESHOLD = 13; // Sonenavn-etiketter vises først fra dette zoomnivået (POLY_CFG.skiftZoom)
 const DESINF_URL = '../data/desinfisering.json'; // delt fil, nøkkel per elv (SESONG_ELV)
 let DESINF = [];        // [{id, navn, beskrivelse, lat, lon}] - desinfeksjonsposter
 let desinfMarkers = []; // [{mk, post}]
@@ -1986,10 +1998,10 @@ function lagSoneLinjer(senter) {
     deler.push({ zone, fra, til });
   });
   if (!deler.length) return;
-  _elvKant = L.polyline(snitt(lavest, hoyest), { pane: 'sonelinjer', color: '#fff', weight: 10, opacity: 0,
+  _elvKant = L.polyline(snitt(lavest, hoyest), { pane: 'sonelinjer', color: '#fff', weight: POLY_CFG.hvitKantBredde, opacity: 0,
     lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
   deler.forEach(d => {
-    const linje = L.polyline(snitt(d.fra, d.til), { pane: 'sonelinjer', weight: 6, opacity: 0,
+    const linje = L.polyline(snitt(d.fra, d.til), { pane: 'sonelinjer', weight: POLY_CFG.linjeBredde, opacity: 0,
       lineCap: 'butt', lineJoin: 'round' }).addTo(map);
     linje.bindTooltip(d.zone, { sticky: true, direction: 'top', className: 'mtip' });
     linje.on('click', e => { selectZone(d.zone, { fra: e.latlng }); if (activeZone === d.zone) showZoneInfo(d.zone); });
@@ -2566,7 +2578,7 @@ function updateMap(scores) {
   const lav = map.getZoom() < LABEL_ZOOM_THRESHOLD;
   const linjeModus = lav && Object.keys(soneLinjer).length > 0;
   document.getElementById('map').classList.toggle('lav-zoom', lav);
-  if (_elvKant) _elvKant.setStyle({ opacity: linjeModus ? 0.95 : 0 });
+  if (_elvKant) _elvKant.setStyle({ weight: POLY_CFG.hvitKantBredde, opacity: linjeModus ? POLY_CFG.hvitKant : 0 });
   ZONES.forEach(zone => {
     const isSelected = zone === activeZone;
     // Alle soner som ikke er valgt, gråes ut - også delsonene til den valgte hovedsonen
@@ -2598,7 +2610,7 @@ function updateMap(scores) {
     const linje = soneLinjer[zone];
     if (linje) {
       // Heltrukket også for stengte soner: stiplet grå oppå hvit kant leses som en hvit strek.
-      linje.setStyle({ color: col, weight: isSelected ? 9 : 6, opacity: linjeModus ? (isDimmed && !lukket ? 0.6 : 1) : 0 });
+      linje.setStyle({ color: col, weight: isSelected ? POLY_CFG.linjeBreddeValgt : POLY_CFG.linjeBredde, opacity: linjeModus ? (isDimmed && !lukket ? POLY_CFG.linjeDempet : POLY_CFG.linjeSynlig) : 0 });
       if (linje._path) linje._path.style.pointerEvents = linjeModus ? '' : 'none';
       if (linjeModus && isSelected) linje.bringToFront();
     }
@@ -3656,7 +3668,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.022</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.023</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
