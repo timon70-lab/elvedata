@@ -109,6 +109,26 @@
   .news-badge.side { background: #276749; color: #d4f5e2; }
   .news-badge.apen { background: #975a16; color: #fff3d6; }
   .news-badge.lukket { background: #822727; color: #ffe0e0; }
+
+  /* --- Nedtelling til sesongstart, midt mellom headeren og elvene ---
+     Loddrett plassering settes i JS (plasserNedtelling). Slipper klikk gjennom
+     (pointer-events: none), så kartet under kan fortsatt brukes. Tones ned mens en elvepopup er åpen. */
+  .nedtelling { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 450;
+    pointer-events: none; text-align: center; background: rgba(15,45,74,0.82); color: #fff;
+    border: 1px solid rgba(94,182,217,0.45); border-radius: 14px; padding: 12px 18px 14px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.35); transition: opacity .25s; white-space: nowrap; }
+  .nedtelling.dempet { opacity: 0.15; }
+  .nedtelling .nt-tittel { font-size: 0.78rem; font-weight: 600; color: #9ae6b4; letter-spacing: .02em; margin-bottom: 8px; }
+  .nedtelling .nt-ruter { display: flex; gap: 10px; justify-content: center; }
+  .nedtelling .nt-rute { min-width: 58px; }
+  .nedtelling .nt-tall { display: block; font-size: 2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .nedtelling .nt-enhet { display: block; margin-top: 4px; font-size: 0.62rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; }
+  @media (max-width: 480px) {
+    .nedtelling { padding: 9px 12px 11px; }
+    .nedtelling .nt-ruter { gap: 6px; }
+    .nedtelling .nt-rute { min-width: 46px; }
+    .nedtelling .nt-tall { font-size: 1.55rem; }
+  }
 </style>
 <script data-goatcounter="https://elvedata.goatcounter.com/count"
         data-goatcounter-settings='{"allow_local": false}'
@@ -789,8 +809,63 @@ async function loadNewsTicker() {
 loadNewsTicker();
 </script>
 
+<script>
+// Nedtelling til midnatt 1. juni 2027, norsk sommertid (UTC+2). Ligger midt mellom headeren
+// (toppen av kartet) og den øverste elvemarkøren, og fjernes når den når 0. Regnes fra klokka på enheten hvert sekund, så den går riktig også etter at
+// fanen har ligget i bakgrunnen.
+(function nedtelling() {
+  const MAAL = new Date('2027-06-01T00:00:00+02:00').getTime();
+  if (Date.now() >= MAAL) return;
+  const el = document.createElement('div');
+  el.className = 'nedtelling';
+  el.setAttribute('role', 'timer');
+  el.setAttribute('aria-label', 'Nedtelling til laksefisket starter 1. juni 2027');
+  const rute = (id, enhet) => '<div class="nt-rute"><span class="nt-tall" id="' + id + '">–</span><span class="nt-enhet">' + enhet + '</span></div>';
+  el.innerHTML = '<div class="nt-tittel">Laksefisket starter 1. juni 2027</div><div class="nt-ruter">'
+    + rute('ntDager', 'dager') + rute('ntTimer', 'timer') + rute('ntMin', 'min') + rute('ntSek', 'sek') + '</div>';
+  document.getElementById('map').appendChild(el);
+
+  // Midtpunktet mellom toppen av kartet og toppen av den øverste elvemarkøren med elveside
+  // (samme elver som utsnittet tilpasses til). Markøren er 40 px høy, og vannføringsmerket
+  // stikker ca. 18 px over. Følger kartet ved panorering, zoom og ny vindusstørrelse, men
+  // holder boksen minst 8 px fra toppen.
+  const MARKOR_OVER = 20 + 18;
+  function plasserNedtelling() {
+    if (!el.isConnected) return;
+    const ys = RIVERS.filter(r => r.hasData).map(r => map.latLngToContainerPoint([r.lat, r.lon]).y - MARKOR_OVER);
+    const elvTopp = ys.length ? Math.min.apply(null, ys) : map.getSize().y / 2;
+    const halv = el.offsetHeight / 2;
+    el.style.top = Math.max(halv + 8, elvTopp / 2) + 'px';
+  }
+  plasserNedtelling();
+  map.on('move zoom resize', plasserNedtelling);
+
+  const to = n => String(n).padStart(2, '0');
+  let timer = null;
+  function oppdater() {
+    const igjen = MAAL - Date.now();
+    if (igjen <= 0) {
+      clearInterval(timer);
+      map.off('move zoom resize', plasserNedtelling);
+      el.remove();
+      return;
+    }
+    const s = Math.floor(igjen / 1000);
+    document.getElementById('ntDager').textContent = Math.floor(s / 86400);
+    document.getElementById('ntTimer').textContent = to(Math.floor(s / 3600) % 24);
+    document.getElementById('ntMin').textContent = to(Math.floor(s / 60) % 60);
+    document.getElementById('ntSek').textContent = to(s % 60);
+  }
+  oppdater();
+  timer = setInterval(oppdater, 1000);
+  // En åpen elvepopup skal ikke ligge under en tydelig boks.
+  map.on('popupopen', () => el.classList.add('dempet'));
+  map.on('popupclose', () => el.classList.remove('dempet'));
+})();
+</script>
+
 <div style="width:100%; text-align:center; padding:10px 0 14px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.064</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.065</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Inatur.no</span>
 </div>
 
