@@ -47,11 +47,11 @@ Slik regnes sonene ut:
   * utelat_øy_med_kanal = OSM-id til en vei i øyas ring. Øya, sidekanalen
     bak den (sett fra midtlinja) og landstripa langs kanalen tas ut av sonene.
     Kanalåpningene lukkes med korteste linje fra øyspissene til bredden.
-  * øyer_øst = liste av OSM-id (en vei i øyas ring) for en sone med side: skillet
-    mellom vest og øst går langs vestsiden av øyene i stedet for midtlinja. Øyene,
-    vannet mellom dem og vannet mellom øyene og midtlinja hører til østsiden
-    (Mandalselva Holmegård og Nedre Nøding). Flata er det konvekse hylsteret av øyene
-    og midtlinja forbi dem.
+  * øyer_øst = liste av OSM-id (en vei i øyas ring) for en sone med side: forbi
+    øyene går skillet mellom vest og øst midt i kanalen mellom vestbredden og øyene,
+    i stedet for langs midtlinja. Øyene og vannet øst for dem hører til østsiden
+    (Mandalselva Holmegård og Nedre Nøding). Skillet glir over i midtlinja over
+    OVERGANG_M meter forbi øyspissene, så det henger sammen.
 
 Bruk:
     python scripts/sonepolygoner.py otra           # lag polygonene
@@ -191,6 +191,58 @@ def tangent(midt, m):
     dx, dy = b.x - a.x, b.y - a.y
     n = math.hypot(dx, dy) or 1.0
     return dx / n, dy / n
+
+
+OVERGANG_M = 40.0
+
+
+def skillelinje_vest_for_øyer(midt, vann, øyer):
+    """Midtlinja, men forbi øyene flyttet til midten av kanalen mellom vestbredden
+    og den vestligste øya. Brukes av side() i stedet for midtlinja."""
+    fylt = unary_union([Polygon(p.exterior) for p in getattr(vann, 'geoms', [vann])])
+    bredd = fylt.boundary
+    øy = unary_union(øyer)
+    mm = [midt.project(Point(c)) for ø in øyer for c in ø.exterior.coords]
+    lo = max(0.0, min(mm) - OVERGANG_M)
+    hi = min(midt.length, max(mm) + OVERGANG_M)
+    steg = 5.0
+    ms = [lo + i * steg for i in range(int((hi - lo) / steg) + 1)] + [hi]
+    rader = []
+    for m in ms:
+        p = midt.interpolate(m)
+        tx, ty = tangent(midt, m)
+        nx, ny = -ty, tx                                  # mot vest
+        seg = LineString([(p.x - nx * 400, p.y - ny * 400), (p.x + nx * 400, p.y + ny * 400)])
+
+        def t_er(geom):
+            ut = []
+            for g in getattr(geom, 'geoms', [geom]):
+                if g.is_empty:
+                    continue
+                for c in getattr(g, 'coords', []):
+                    ut.append((c[0] - p.x) * nx + (c[1] - p.y) * ny)
+            return ut
+        ti = t_er(seg.intersection(øy))
+        if not ti:
+            rader.append((m, p, nx, ny, None))
+            continue
+        iw = max(ti)
+        tb = [v for v in t_er(seg.intersection(bredd)) if v > iw + 0.5]
+        rader.append((m, p, nx, ny, (iw + min(tb)) / 2 if tb else None))
+    treff = [(m, v) for m, _, _, _, v in rader if v is not None]
+    if not treff:
+        return midt
+    punkter = []
+    for m, p, nx, ny, v in rader:
+        if v is None:
+            # Glid over i midtlinja fra nærmeste treff.
+            mt, vt = min(treff, key=lambda e: abs(e[0] - m))
+            d = abs(mt - m)
+            v = vt * max(0.0, 1 - d / OVERGANG_M)
+        punkter.append((p.x + nx * v, p.y + ny * v))
+    før = list(substring(midt, 0, lo).coords) if lo > 0 else []
+    etter = list(substring(midt, hi, midt.length).coords) if hi < midt.length else []
+    return LineString(før[:-1] + punkter + etter[1:])
 
 
 def kutt(midt, korridor, m, forleng=None):
@@ -548,25 +600,18 @@ def behandle(elv, hent=False, ut_fil=None):
             print('ADVARSEL: %s ble tom' % z['navn'])
             continue
         if z['side']:
-            flate = side(midt, flate, z['side'])
+            skille = midt
+            if z.get('øyer_øst'):
+                øyer = []
+                for vid in z['øyer_øst']:
+                    if vid not in øy_for_vei:
+                        sys.exit('Fant ingen øy med OSM-vei %s i vannflaten.' % vid)
+                    øyer.append(øy_for_vei[vid])
+                skille = skillelinje_vest_for_øyer(midt, vann, øyer)
+                print('    %s: skillet går midt i kanalen vest for øyene' % z['navn'])
+            flate = side(skille, flate, z['side'])
         # Hull er midten av øyer som landstripa ikke rakk inn til - øya hører til sonen.
         flate = unary_union([Polygon(p.exterior) for p in getattr(flate, 'geoms', [flate])])
-        # Skillet mellom sidene langs vestsiden av øyene: hylsteret hører til østsiden.
-        if z.get('øyer_øst'):
-            øyer = []
-            for vid in z['øyer_øst']:
-                if vid not in øy_for_vei:
-                    sys.exit('Fant ingen øy med OSM-vei %s i vannflaten.' % vid)
-                øyer.append(øy_for_vei[vid])
-            mm = [midt.project(Point(c)) for ø in øyer for c in ø.exterior.coords]
-            hylster = unary_union(øyer + [substring(midt, min(mm) - 30, max(mm) + 30)]).convex_hull
-            før = flate.area
-            if z['side'] == 'vest':
-                flate = flate.difference(hylster)
-            else:
-                bit = strekning(midt, korridor, m0, m1).intersection(hylster)
-                flate = unary_union([flate, bit])
-            print('    %s: øyene på østsiden, %+.0f m²' % (z['navn'], flate.area - før))
         # Delstrekninger der det bare fiskes fra én side: ta bort den andre bredden.
         for regel in z.get('kun_side', []):
             def grense(v, standard):
