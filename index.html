@@ -123,7 +123,14 @@
   .nedtelling .nt-rute { min-width: 58px; }
   .nedtelling .nt-tall { display: block; font-size: 2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .nedtelling .nt-enhet { display: block; margin-top: 4px; font-size: 0.62rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; }
+  /* Juledekor (kristtorn, bær og bjelle med glød) i de øvre hjørnene. Høyre hjørne er speilvendt. */
+  .nedtelling .nt-dekor { position: absolute; top: -34px; width: 80px; height: 76px; overflow: visible; pointer-events: none; }
+  .nedtelling .nt-dekor.v { left: -24px; }
+  .nedtelling .nt-dekor.h { right: -24px; transform: scaleX(-1); }
   @media (max-width: 480px) {
+    .nedtelling .nt-dekor { top: -24px; width: 54px; height: 51px; }
+    .nedtelling .nt-dekor.v { left: -24px; }
+    .nedtelling .nt-dekor.h { right: -24px; }
     .nedtelling { padding: 9px 12px 11px; }
     .nedtelling .nt-ruter { gap: 6px; }
     .nedtelling .nt-rute { min-width: 46px; }
@@ -821,21 +828,47 @@ loadNewsTicker();
   el.setAttribute('role', 'timer');
   el.setAttribute('aria-label', 'Nedtelling til laksefisket starter 1. juni 2027');
   const rute = (id, enhet) => '<div class="nt-rute"><span class="nt-tall" id="' + id + '">–</span><span class="nt-enhet">' + enhet + '</span></div>';
-  el.innerHTML = '<div class="nt-tittel">Laksefisket starter 1. juni 2027</div><div class="nt-ruter">'
+  // Juledekor: kristtorn, bær og gullbjelle med varm glød og glitter (variant A3). Definisjonene
+  // ligger i et usynlig SVG, og de to hjørnene bruker dem med <use>.
+  const JULE_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+    + '<radialGradient id="ntjBae" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff8a80"/><stop offset=".35" stop-color="#e53935"/><stop offset="1" stop-color="#7f1010"/></radialGradient>'
+    + '<linearGradient id="ntjGull" x1="0" x2="1"><stop offset="0" stop-color="#7a5a0c"/><stop offset=".3" stop-color="#f6dc7a"/><stop offset=".55" stop-color="#d4a62a"/><stop offset="1" stop-color="#6b4e08"/></linearGradient>'
+    + '<radialGradient id="ntjGullB" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#e0b43a"/><stop offset="1" stop-color="#5c4106"/></radialGradient>'
+    + '<linearGradient id="ntjBlad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd18f"/><stop offset=".5" stop-color="#3f8f45"/><stop offset="1" stop-color="#1c5222"/></linearGradient>'
+    + '<filter id="ntjSk" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.6" flood-color="#000" flood-opacity=".55"/></filter>'
+    + '<filter id="ntjGlod" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>'
+    + '<path id="ntjBl" d="M0 0 q4-3 7-1 q1-3 5-3 q0 3 2 5 q3-1 6 1 q-3 2-2 5 q-4 0-6 3 q-2-3-5-2 q0-4-3-5 q-3 1-6 0 q2-1 2-3z"/>'
+    + '<g id="ntjB1"><circle r="4.2" fill="url(#ntjBae)"/><circle cx="-1.4" cy="-1.6" r="1.1" fill="#fff" opacity=".85"/><circle cx="1.6" cy="2.6" r=".6" fill="#3a0606" opacity=".6"/></g>'
+    + '<g id="ntjKlase"><use href="#ntjB1"/><use href="#ntjB1" x="6.5" y="2.5"/><use href="#ntjB1" x="2" y="6.8"/></g>'
+    + '<g id="ntjBj"><path d="M-8 9 q0-12 8-13.5 q8 1.5 8 13.5 l2.5 3.5 h-21z" fill="url(#ntjGull)"/><path d="M-10.5 12.5 h21 q-1 2.2-10.5 2.2 q-9.5 0-10.5-2.2z" fill="#6b4e08"/>'
+    + '<path d="M-4.5 -1 q1-4 4-4.6" stroke="#fff6d0" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="0" cy="15.5" r="2.8" fill="url(#ntjGullB)"/>'
+    + '<path d="M-2 -6.5 h4 v2.2 h-4z" fill="#8a6b12"/><circle cx="0" cy="-8.2" r="2" fill="none" stroke="#a88a1e" stroke-width="1.3"/></g>'
+    + '<g id="ntjPynt"><circle cx="38" cy="60" r="11" fill="#ffd54f" opacity=".45" filter="url(#ntjGlod)"/>'
+    + '<g filter="url(#ntjSk)"><use href="#ntjBl" fill="url(#ntjBlad)" transform="translate(6 28) scale(1.6) rotate(-6)"/><use href="#ntjBl" fill="url(#ntjBlad)" transform="translate(42 26) scale(1.6) rotate(18)"/></g>'
+    + '<g filter="url(#ntjSk)"><path d="M38 38 q2 6 0 12" stroke="#d6b02c" stroke-width="1.2" fill="none"/><use href="#ntjBj" transform="translate(38 58) rotate(-8)"/></g>'
+    + '<g filter="url(#ntjSk)"><use href="#ntjKlase" transform="translate(34 31)"/></g>'
+    + '<g fill="#fff"><circle cx="20" cy="22" r=".9" opacity=".9"/><circle cx="56" cy="20" r="1.1" opacity=".8"/><circle cx="52" cy="50" r=".8" opacity=".9"/>'
+    + '<path d="M26 48 l.8 2 l2 .8 l-2 .8 l-.8 2 l-.8-2 l-2-.8 l2-.8z" opacity=".9"/></g></g>'
+    + '</defs></svg>';
+  const hjorne = side => '<svg class="nt-dekor ' + side + '" viewBox="0 0 80 76" aria-hidden="true"><use href="#ntjPynt"/></svg>';
+  el.innerHTML = JULE_DEFS + hjorne('v') + hjorne('h')
+    + '<div class="nt-tittel">Laksefisket starter 1. juni 2027</div><div class="nt-ruter">'
     + rute('ntDager', 'dager') + rute('ntTimer', 'timer') + rute('ntMin', 'min') + rute('ntSek', 'sek') + '</div>';
   document.getElementById('map').appendChild(el);
 
   // Midtpunktet mellom toppen av kartet og toppen av den øverste elvemarkøren med elveside
   // (samme elver som utsnittet tilpasses til). Markøren er 40 px høy, og vannføringsmerket
   // stikker ca. 18 px over. Følger kartet ved panorering, zoom og ny vindusstørrelse, men
-  // holder boksen minst 8 px fra toppen.
+  // holder boksen (med juledekoren som stikker opp over den) minst 8 px fra toppen.
   const MARKOR_OVER = 20 + 18;
+  const dekor = el.querySelector('.nt-dekor');
   function plasserNedtelling() {
     if (!el.isConnected) return;
     const ys = RIVERS.filter(r => r.hasData).map(r => map.latLngToContainerPoint([r.lat, r.lon]).y - MARKOR_OVER);
     const elvTopp = ys.length ? Math.min.apply(null, ys) : map.getSize().y / 2;
     const halv = el.offsetHeight / 2;
-    el.style.top = Math.max(halv + 8, elvTopp / 2) + 'px';
+    const over = dekor ? Math.max(0, -parseFloat(getComputedStyle(dekor).top) || 0) : 0;
+    el.style.top = Math.max(halv + over + 8, elvTopp / 2) + 'px';
   }
   plasserNedtelling();
   map.on('move zoom resize', plasserNedtelling);
@@ -865,7 +898,7 @@ loadNewsTicker();
 </script>
 
 <div style="width:100%; text-align:center; padding:10px 0 14px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.065</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.066</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Inatur.no</span>
 </div>
 
