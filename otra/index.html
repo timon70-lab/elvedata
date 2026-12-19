@@ -3020,6 +3020,18 @@ function _renderMedia() {
   if (activePhoto) {
     panTilSynlig(activePhoto.lat, activePhoto.lon);
   }
+
+  _preloadNeighborImages();
+}
+
+function _preloadNeighborImages() {
+  [_activeMediaIdx - 1, _activeMediaIdx + 1].forEach(function (i) {
+    const p = _activeZoneMedia[i];
+    if (p && p.mtype !== 'video') {
+      const pre = new Image();
+      pre.src = BILDE_BASE + p.file;
+    }
+  });
 }
 function closeMedia() {
   document.getElementById('photoPanel').classList.remove('visible');
@@ -3410,7 +3422,7 @@ function fsSynkStolpe() {
   const sDes = document.getElementById('fsSDesinf');
   if (sDes) {
     if (!sDes.firstChild) sDes.innerHTML = desinfIconHtml(26);
-    sDes.style.display = des ? '' : 'none';
+    sDes.style.display = (des && des.style.display !== 'none') ? '' : 'none';
     sDes.classList.toggle('venter', !!(des && des.disabled));
   }
   const pt = document.querySelector('.p-tog');
@@ -3620,7 +3632,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.100</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.101</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>

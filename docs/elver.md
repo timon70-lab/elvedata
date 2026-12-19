@@ -167,7 +167,7 @@ start/slutt-referanse: `Gysfossen til Lygne`, `Kvåsfossen til Gysfossen` og
 `Sone 8 Prestegården`. Resten er punktsoner.
 
 **Mandalselva** — 56 soner, klart flest. Bruker ren rate uten volumledd fordi sonene
-varierer sterkt i størrelse. Har forhåndslasting av nabobilder i galleriet.
+varierer sterkt i størrelse.
 
 **Otra** — regulert. `Egen eiendom` og `Egen rettighet` er ekskludert fra sonevisning, men
 teller i elvetotalen. Datahull i vannføringen for 2019.

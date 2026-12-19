@@ -158,7 +158,7 @@ elver bygges som frittstående dashboard først.
 ## Ytelseshensyn
 
 Bildene er i dag rundt 550 kB hver, i full 1600 px bredde, også når de vises i et panel på
-under 400 px. Mandalselva forhåndslaster nabobildene i galleriet, slik at navigering føles
+under 400 px. Alle elvene forhåndslaster nabobildene i galleriet, slik at navigering føles
 umiddelbar.
 
 Ikke implementert, men vurdert: egne mindre panelbilder, lavere JPEG-kvalitet, og WebP. Alle
