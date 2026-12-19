@@ -123,7 +123,7 @@
   .nedtelling .nt-rute { min-width: 58px; }
   .nedtelling .nt-tall { display: block; font-size: 2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .nedtelling .nt-enhet { display: block; margin-top: 4px; font-size: 0.62rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; }
-  /* Juledekor (kristtorn, bær og bjelle med glød) i de øvre hjørnene. Høyre hjørne er speilvendt. */
+  /* Sesongdekor (jul, vinter, vår) i de øvre hjørnene. Høyre hjørne er speilvendt. */
   .nedtelling .nt-dekor { position: absolute; top: -34px; width: 80px; height: 76px; overflow: visible; pointer-events: none; }
   .nedtelling .nt-dekor.v { left: -24px; }
   .nedtelling .nt-dekor.h { right: -24px; transform: scaleX(-1); }
@@ -823,8 +823,6 @@ loadNewsTicker();
 (function nedtelling() {
   const MAAL = new Date('2027-06-01T00:00:00+02:00').getTime();
   if (Date.now() >= MAAL) return;
-  // Juledekoren vises til midnatt natt til 1. januar 2027 (norsk tid).
-  const JUL_SLUTT = new Date('2027-01-01T00:00:00+01:00').getTime();
   const el = document.createElement('div');
   el.className = 'nedtelling';
   el.setAttribute('role', 'timer');
@@ -852,23 +850,67 @@ loadNewsTicker();
     + '<g fill="#fff"><circle cx="20" cy="22" r=".9" opacity=".9"/><circle cx="56" cy="20" r="1.1" opacity=".8"/><circle cx="52" cy="50" r=".8" opacity=".9"/>'
     + '<path d="M26 48 l.8 2 l2 .8 l-2 .8 l-.8 2 l-.8-2 l-2-.8 l2-.8z" opacity=".9"/></g></g>'
     + '</defs></svg>';
-  const hjorne = side => '<svg class="nt-dekor ' + side + '" viewBox="0 0 80 76" aria-hidden="true"><use href="#ntjPynt"/></svg>';
-  el.innerHTML = (Date.now() < JUL_SLUTT ? JULE_DEFS + hjorne('v') + hjorne('h') : '')
-    + '<div class="nt-tittel">Laksefisket starter 1. juni 2027</div><div class="nt-ruter">'
+  // Vinterdekor: snøkrystaller. Den mørkeblå konturen gjør at de synes mot det lyse kartet.
+  const arm = '<path d="M0 0 V-18 M0 -6 l-4 -4 M0 -6 l4 -4 M0 -11.5 l-4.2 -4.2 M0 -11.5 l4.2 -4.2"/>';
+  const armer = [0, 60, 120, 180, 240, 300].map(v => '<g transform="rotate(' + v + ')">' + arm + '</g>').join('');
+  const krystall = (x, y, s, v) => '<use href="#ntvKr" transform="translate(' + x + ' ' + y + ') scale(' + s + ') rotate(' + v + ')"/>';
+  const VINTER_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+    + '<radialGradient id="ntvIs" gradientUnits="userSpaceOnUse" cx="-4" cy="-5" r="22"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3f5fd"/><stop offset="1" stop-color="#9fd8f0"/></radialGradient>'
+    + '<filter id="ntvSk" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1.2" dy="2.2" stdDeviation="1.5" flood-color="#000" flood-opacity=".5"/></filter>'
+    + '<filter id="ntvGlod" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>'
+    + '<g id="ntvArmer">' + armer + '</g>'
+    + '<g id="ntvKr" fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#ntvArmer" stroke="#1c6a97" stroke-width="4.6"/><use href="#ntvArmer" stroke="url(#ntvIs)" stroke-width="2.3"/><circle r="2.6" fill="#fff"/></g>'
+    + '<g id="ntvPynt"><circle cx="27" cy="36" r="15" fill="#8fd3f0" opacity=".5" filter="url(#ntvGlod)"/>'
+    + '<g filter="url(#ntvSk)">' + krystall(27, 36, 1, 12) + krystall(58, 25, .55, -8) + krystall(13, 64, .42, 20) + '</g>'
+    + '<g fill="#fff"><circle cx="47" cy="44" r="1.2" opacity=".9"/><circle cx="33" cy="62" r="1" opacity=".8"/><circle cx="69" cy="40" r=".9" opacity=".8"/></g></g>'
+    + '</defs></svg>';
+  // Vårdekor: kvist med nyutsprungne blader og en hvitveis.
+  const blad = (x, y, s, v) => '<use href="#ntgBl" transform="translate(' + x + ' ' + y + ') rotate(' + v + ') scale(' + s + ')"/>';
+  const VAAR_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+    + '<linearGradient id="ntgBlad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9ee7d"/><stop offset=".5" stop-color="#77bf3a"/><stop offset="1" stop-color="#35791f"/></linearGradient>'
+    + '<radialGradient id="ntgKrone" cx=".5" cy=".85" r=".9"><stop offset="0" stop-color="#e6ecd9"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#f3eef6"/></radialGradient>'
+    + '<filter id="ntgSk" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1.3" dy="2.3" stdDeviation="1.5" flood-color="#000" flood-opacity=".5"/></filter>'
+    + '<g id="ntgBl"><path d="M0 0 C3 -8 13 -10 23 0 C13 9 3 8 0 0z" fill="url(#ntgBlad)" stroke="#2f6b1b" stroke-width=".6"/>'
+    + '<path d="M0 0 H20 M6 0 l4 -4.2 M6 0 l4 4 M11.5 0 l3.6 -3.4 M11.5 0 l3.6 3.2" stroke="#e6f7bd" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".85"/></g>'
+    + '<g id="ntgBlomst">' + [0, 60, 120, 180, 240, 300].map(v => '<path d="M0 0 C-5 -4 -4.5 -11 0 -12 C4.5 -11 5 -4 0 0z" transform="rotate(' + v + ')" fill="url(#ntgKrone)" stroke="#b9bfae" stroke-width=".5"/>').join('')
+    + '<circle r="3" fill="#f2c230"/><circle r="1.3" fill="#a9c94a"/></g>'
+    + '<g id="ntgPynt"><g filter="url(#ntgSk)"><path d="M4 42 Q26 30 68 26 M24 34 Q18 48 19 60" stroke="#7a5230" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    + blad(10, 39, .8, -125) + blad(36, 30.5, .95, -62) + blad(50, 28, .85, 42) + blad(54, 27.5, .85, -48) + blad(66, 26, .8, 0) + blad(20, 47, .8, 155) + blad(19, 58, .85, 78) + '</g>'
+    + '<g filter="url(#ntgSk)"><use href="#ntgBlomst" transform="translate(28 35) rotate(10)"/></g></g>'
+    + '</defs></svg>';
+  // Hvilken dekor som vises, i rekkefølge, til og med øyeblikket før «til» (norsk tid).
+  const DEKOR = [
+    { til: new Date('2027-01-01T00:00:00+01:00').getTime(), defs: JULE_DEFS, pynt: 'ntjPynt' },
+    { til: new Date('2027-03-15T00:00:00+01:00').getTime(), defs: VINTER_DEFS, pynt: 'ntvPynt' },
+    { til: MAAL, defs: VAAR_DEFS, pynt: 'ntgPynt' }
+  ];
+  const hjorne = (side, pynt) => '<svg class="nt-dekor ' + side + '" viewBox="0 0 80 76" aria-hidden="true"><use href="#' + pynt + '"/></svg>';
+  let dekorNaa = null;
+  // Setter dekoren for tidspunktet nå. Gir true når den ble byttet.
+  function settDekor() {
+    const ny = DEKOR.find(d => Date.now() < d.til) || null;
+    if (ny === dekorNaa) return false;
+    dekorNaa = ny;
+    el.querySelectorAll(':scope > svg').forEach(x => x.remove());
+    if (ny) el.insertAdjacentHTML('afterbegin', ny.defs + hjorne('v', ny.pynt) + hjorne('h', ny.pynt));
+    return true;
+  }
+  el.innerHTML = '<div class="nt-tittel">Laksefisket starter 1. juni 2027</div><div class="nt-ruter">'
     + rute('ntDager', 'dager') + rute('ntTimer', 'timer') + rute('ntMin', 'min') + rute('ntSek', 'sek') + '</div>';
+  settDekor();
   document.getElementById('map').appendChild(el);
 
   // Midtpunktet mellom toppen av kartet og toppen av den øverste elvemarkøren med elveside
   // (samme elver som utsnittet tilpasses til). Markøren er 40 px høy, og vannføringsmerket
   // stikker ca. 18 px over. Følger kartet ved panorering, zoom og ny vindusstørrelse, men
-  // holder boksen (med juledekoren som stikker opp over den) minst 8 px fra toppen.
+  // holder boksen (med dekoren som stikker opp over den) minst 8 px fra toppen.
   const MARKOR_OVER = 20 + 18;
-  let dekor = el.querySelector('.nt-dekor');
   function plasserNedtelling() {
     if (!el.isConnected) return;
     const ys = RIVERS.filter(r => r.hasData).map(r => map.latLngToContainerPoint([r.lat, r.lon]).y - MARKOR_OVER);
     const elvTopp = ys.length ? Math.min.apply(null, ys) : map.getSize().y / 2;
     const halv = el.offsetHeight / 2;
+    const dekor = el.querySelector('.nt-dekor');
     const over = dekor ? Math.max(0, -parseFloat(getComputedStyle(dekor).top) || 0) : 0;
     el.style.top = Math.max(halv + over + 8, elvTopp / 2) + 'px';
   }
@@ -885,12 +927,8 @@ loadNewsTicker();
       el.remove();
       return;
     }
-    // Siden kan stå åpen over nyttår: ta bort dekoren (hjørnene og definisjonene) da også.
-    if (dekor && Date.now() >= JUL_SLUTT) {
-      el.querySelectorAll('svg').forEach(x => x.remove());
-      dekor = null;
-      plasserNedtelling();
-    }
+    // Siden kan stå åpen når dekoren skal byttes.
+    if (settDekor()) plasserNedtelling();
     const s = Math.floor(igjen / 1000);
     document.getElementById('ntDager').textContent = Math.floor(s / 86400);
     document.getElementById('ntTimer').textContent = to(Math.floor(s / 3600) % 24);
@@ -906,7 +944,7 @@ loadNewsTicker();
 </script>
 
 <div style="width:100%; text-align:center; padding:10px 0 14px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.067</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.068</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Inatur.no</span>
 </div>
 
