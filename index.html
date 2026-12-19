@@ -823,6 +823,8 @@ loadNewsTicker();
 (function nedtelling() {
   const MAAL = new Date('2027-06-01T00:00:00+02:00').getTime();
   if (Date.now() >= MAAL) return;
+  // Juledekoren vises til midnatt natt til 1. januar 2027 (norsk tid).
+  const JUL_SLUTT = new Date('2027-01-01T00:00:00+01:00').getTime();
   const el = document.createElement('div');
   el.className = 'nedtelling';
   el.setAttribute('role', 'timer');
@@ -851,7 +853,7 @@ loadNewsTicker();
     + '<path d="M26 48 l.8 2 l2 .8 l-2 .8 l-.8 2 l-.8-2 l-2-.8 l2-.8z" opacity=".9"/></g></g>'
     + '</defs></svg>';
   const hjorne = side => '<svg class="nt-dekor ' + side + '" viewBox="0 0 80 76" aria-hidden="true"><use href="#ntjPynt"/></svg>';
-  el.innerHTML = JULE_DEFS + hjorne('v') + hjorne('h')
+  el.innerHTML = (Date.now() < JUL_SLUTT ? JULE_DEFS + hjorne('v') + hjorne('h') : '')
     + '<div class="nt-tittel">Laksefisket starter 1. juni 2027</div><div class="nt-ruter">'
     + rute('ntDager', 'dager') + rute('ntTimer', 'timer') + rute('ntMin', 'min') + rute('ntSek', 'sek') + '</div>';
   document.getElementById('map').appendChild(el);
@@ -861,7 +863,7 @@ loadNewsTicker();
   // stikker ca. 18 px over. Følger kartet ved panorering, zoom og ny vindusstørrelse, men
   // holder boksen (med juledekoren som stikker opp over den) minst 8 px fra toppen.
   const MARKOR_OVER = 20 + 18;
-  const dekor = el.querySelector('.nt-dekor');
+  let dekor = el.querySelector('.nt-dekor');
   function plasserNedtelling() {
     if (!el.isConnected) return;
     const ys = RIVERS.filter(r => r.hasData).map(r => map.latLngToContainerPoint([r.lat, r.lon]).y - MARKOR_OVER);
@@ -883,6 +885,12 @@ loadNewsTicker();
       el.remove();
       return;
     }
+    // Siden kan stå åpen over nyttår: ta bort dekoren (hjørnene og definisjonene) da også.
+    if (dekor && Date.now() >= JUL_SLUTT) {
+      el.querySelectorAll('svg').forEach(x => x.remove());
+      dekor = null;
+      plasserNedtelling();
+    }
     const s = Math.floor(igjen / 1000);
     document.getElementById('ntDager').textContent = Math.floor(s / 86400);
     document.getElementById('ntTimer').textContent = to(Math.floor(s / 3600) % 24);
@@ -898,7 +906,7 @@ loadNewsTicker();
 </script>
 
 <div style="width:100%; text-align:center; padding:10px 0 14px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.066</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.067</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Inatur.no</span>
 </div>
 
