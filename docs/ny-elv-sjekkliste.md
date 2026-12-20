@@ -121,7 +121,7 @@ Alle seks elver har kartet som ble utviklet i Otra. En ny elv bygges på det, ik
   `senterlinje_`, `steder_`, `hendelser_`, `SESONG_ELV`, `cfg.score`/`cfg.sparkline`). Søk etter
   malelvas navn etterpå: det skal ikke være noen treff igjen.
 - [ ] **Sonepolygoner:** legg elva inn i `scripts/sonepolygoner_oppsett.json` (OSM-midtlinje eller
-  `"senterlinje"`, vannrelasjoner, `bredde_land`, delsoner, `side`/`kun_side`). Er sonene bare
+  `"senterlinje"`, vannrelasjoner, `bredde_land`, delsoner, `side`/`kun_side`, `kutt_grein` for sidegreiner). Er sonene bare
   punkter, bruk `punkt_grenser` (Lygna). Munning i sjøen: `osm.sjø`. Sideelver i OSM-flaten:
   `korridor_maks`. Kjør `python scripts/sonepolygoner.py <elv> --hent` → `data/soner_<elv>.geojson`
   og `data/raw/osm_<elv>.json`. Kontroller at polygonfilene for de andre elvene er uendret.

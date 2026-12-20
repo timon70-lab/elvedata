@@ -52,6 +52,11 @@ Slik regnes sonene ut:
     i stedet for langs midtlinja. Øyene og vannet øst for dem hører til østsiden
     (Mandalselva Holmegård og Nedre Nøding). Skillet glir over i midtlinja over
     OVERGANG_M meter forbi øyspissene, så det henger sammen.
+  * kutt_grein = liste av [[lat, lon], [lat, lon]] for en sone: en rett linje over
+    munningen til en sidegrein (sideelv, sidearm) som henger med i OSM-flaten, men
+    ikke hører til sonen. Linja må gå fra land til land, tvers over greina. Bitene
+    som ikke berører midtlinja tas bort (Mandalselva Sone 3: greina østover ved
+    Øyslebø og armen Skoptet ved Skaue).
 
 Bruk:
     python scripts/sonepolygoner.py otra           # lag polygonene
@@ -535,7 +540,7 @@ def behandle(elv, hent=False, ut_fil=None):
         me, de = mål(z['e'])
         soner.append(dict(navn=navn, ms=ms, me=me, forelder=s.get('forelder'), side=s.get('side'),
                           kun_side=s.get('kun_side', []), flate=s.get('flate'), zc=z,
-                          øyer_øst=s.get('øyer_øst', [])))
+                          øyer_øst=s.get('øyer_øst', []), kutt_grein=s.get('kutt_grein', [])))
         print('  %-20s %6.0f–%6.0f m  (punktene %3.0f / %3.0f m fra midtlinja)' % (navn, ms, me, ds, de))
     # Soner uten egne koordinater, som deler strekning med en annen.
     for navn, s in spesial.items():
@@ -629,6 +634,16 @@ def behandle(elv, hent=False, ut_fil=None):
             flate = flate.difference(feil_side.buffer(0.5))
             print('    %s: kun %s-siden på %.0f–%.0f m (%.0f m lang), fjernet %.0f m²'
                   % (z['navn'], regel['side'], min(ma, mb), max(ma, mb), abs(mb - ma), før - flate.area))
+        # Sidegreiner som ikke hører til sonen: del ved kuttlinja, behold det som berører midtlinja.
+        for a, b in z.get('kutt_grein', []):
+            linje = LineString([xy(a[1], a[0]), xy(b[1], b[0])])
+            biter = list(split(flate, linje).geoms)
+            behold = [bit for bit in biter if bit.distance(midt) < 1]
+            if len(biter) < 2 or not behold:
+                sys.exit('%s: kutt_grein %s-%s deler ikke sonen i to.' % (z['navn'], a, b))
+            før = flate.area
+            flate = unary_union(behold)
+            print('    %s: sidegrein kuttet ved %s, fjernet %.0f m²' % (z['navn'], a, før - flate.area))
         if flate.is_empty:
             print('ADVARSEL: %s ble tom' % z['navn'])
             continue
