@@ -116,9 +116,19 @@ h1 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spa
 .p-tog:not(.on) span::after { content:''; position:absolute; width:24px; height:2px; background:#4a5568; transform:rotate(-45deg); }
 .p-tog:hover { background:#f4f4f4; }
 .p-tog:focus-visible { outline:2px solid #3182ce; outline-offset:1px; }
+/* Av/på for bilde- og videomarkørene i valgt sone, rett til høyre for P (for +/− når P er skjult). */
+.m-tog { position:absolute; left:calc(100% + 46px); top:-2px; width:30px; height:30px; box-sizing:content-box; border:2px solid rgba(0,0,0,0.2); border-radius:4px; background:#fff; background-clip:padding-box; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.p-tog[style*="none"] ~ .m-tog { left:calc(100% + 6px); }
+.m-tog span { position:relative; box-sizing:border-box; width:20px; height:20px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; background:#a0aec0; }
+.m-tog.on span { background:#0f2d4a; }
+.m-tog:not(.on) span::after { content:''; position:absolute; width:24px; height:2px; background:#4a5568; transform:rotate(-45deg); }
+.m-tog:hover { background:#f4f4f4; }
+.m-tog:focus-visible { outline:2px solid #3182ce; outline-offset:1px; }
 /* Fullskjerm: kontrollboksen ligger rett til høyre for +/−, så P-knappen flyttes ned
    under zoomnivået (z 11) for ikke å havne under vannføringsslideren. */
 #mapFs.fs-on .p-tog { left:-2px; top:calc(100% + 27px); }
+#mapFs.fs-on .m-tog { left:-2px; top:calc(100% + 65px); }
+#mapFs.fs-on .p-tog[style*="none"] ~ .m-tog { top:calc(100% + 27px); }
 .zoom-lbl { background:rgba(255,255,255,0.8); color:#4a5568; font-size:0.62rem; font-weight:700; padding:1px 0; width:34px; text-align:center; border-radius:4px; pointer-events:none; font-variant-numeric:tabular-nums; margin-top:4px !important; }
 .pos-kort { display:none; max-width:60vw; background:#fff; border:2px solid rgba(0,0,0,0.2); border-radius:8px; padding:8px 10px; font-size:0.72rem; line-height:1.45; color:#1a202c; text-align:left; box-shadow:0 2px 10px rgba(0,0,0,0.18); }
 .pos-kort .pk-hdr { display:flex; justify-content:space-between; align-items:flex-start; gap:6px; font-weight:600; }
@@ -447,7 +457,8 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
   #mapFs.fs-on.fs-venstre #fsCtrlBox #flowCtrlRow .ctrl-val { text-align:center; }
   #mapFs.fs-on #fsCtrlBox #flowChip { grid-area:chip; justify-self:center; }
   /* Knappestolpen langs tommelsiden, sentrert rundt midten av skjermen */
-  #mapFs.fs-on #fsStack { display:flex; flex-direction:column; gap:8px; position:absolute; right:8px; top:50%; transform:translateY(-50%); z-index:9600; }
+  /* Midt i det ledige feltet over bunnlinja, så den nederste knappen ikke havner oppå ‹ ›. */
+  #mapFs.fs-on #fsStack { display:flex; flex-direction:column; gap:8px; position:absolute; right:8px; top:calc((100% - 22px - var(--fs-bar-h) - 8px) / 2); transform:translateY(-50%); z-index:9600; }
   #mapFs.fs-on.fs-venstre #fsStack { right:auto; left:8px; }
   #mapFs.fs-on.fs-venstre .fs-lag-meny { right:auto; left:52px; }
   #mapFs.fs-on #fsTips { display:block; }
@@ -496,6 +507,11 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
 }
 .wheel-hint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1100; background:rgba(15,45,74,0.85); color:#fff; font-size:0.72rem; font-weight:700; padding:8px 14px; border-radius:8px; pointer-events:none; opacity:0; transition:opacity 0.2s; white-space:nowrap; }
 .wheel-hint.vis { opacity:1; }
+/* Lave mobilskjermer i fullskjerm: litt mindre knapper i stolpen, så alle får plass. */
+@media (max-width: 520px) and (max-height: 640px) {
+  #mapFs.fs-on #fsStack { gap:5px; }
+  #mapFs.fs-on #fsStack .fs-rund { width:40px; height:40px; }
+}
 </style>
 <script data-goatcounter="https://elvedata.goatcounter.com/count"
         data-goatcounter-settings='{"allow_local": false}'
@@ -587,6 +603,7 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
   <button type="button" class="fs-rund" id="fsSUt2" onclick="map.zoomOut()" title="Zoom ut" aria-label="Zoom ut">−</button>
   <button type="button" class="fs-rund" id="fsSDesinf" onclick="fsTrykk('#map .knapp-desinf')" title="Nærmeste desinfeksjonspost" aria-label="Nærmeste desinfeksjonspost"></button>
   <button type="button" class="fs-rund" id="fsSP" onclick="settParkering(!_visParkering)" title="Vis parkering" aria-label="Vis parkering"><span class="fs-p">P</span></button>
+  <button type="button" class="fs-rund" id="fsSM" onclick="settMedier(!_visMedier)" title="Skjul bilder og video" aria-label="Skjul bilder og video"><span class="fs-p"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span></button>
   <div class="fs-lag"><button type="button" class="fs-rund" id="fsSLag" onclick="fsLagMeny(event)" title="Bakgrunnskart" aria-label="Velg bakgrunnskart" aria-expanded="false">🗺️</button><div class="fs-lag-meny" id="fsLagMeny"></div></div>
 </div>
 <div id="fsTips" class="fs-tips" role="status" aria-live="polite"></div>
@@ -1478,6 +1495,14 @@ function initMap() {
   L.DomEvent.on(pTog, 'click', (e) => { L.DomEvent.stop(e); settParkering(!_visParkering); });
   oppdaterPTog();
 
+  // Bilder og video av/på: knapp rett til høyre for P. På som standard; valget huskes.
+  const mTog = L.DomUtil.create('button', 'm-tog', map.zoomControl.getContainer());
+  mTog.type = 'button';
+  mTog.innerHTML = '<span>' + KAMERA_SVG + '</span>';
+  L.DomEvent.disableClickPropagation(mTog);
+  L.DomEvent.on(mTog, 'click', (e) => { L.DomEvent.stop(e); settMedier(!_visMedier); });
+  oppdaterMTog();
+
   setTimeout(() => map.invalidateSize(), 50);
   setTimeout(() => map.invalidateSize(), 300);
 
@@ -2041,6 +2066,29 @@ function settParkering(on) {
   oppdaterPTog();
   updateStedVisibility();
   spredIkoner();
+}
+// Bilde- og videomarkørene i valgt sone kan slås av, så de ikke dekker elva. På som standard;
+// valget huskes på tvers av elvene.
+const MEDIER_KEY = 'elvesona_medier';
+const KAMERA_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
+let _visMedier = true;
+try { _visMedier = localStorage.getItem(MEDIER_KEY) !== '0'; } catch (e) { /* ignorer */ }
+function oppdaterMTog() {
+  const b = document.querySelector('.m-tog');
+  if (b) {
+    const navn = _visMedier ? 'Skjul bilder og video' : 'Vis bilder og video';
+    b.classList.toggle('on', _visMedier);
+    b.setAttribute('aria-pressed', _visMedier ? 'true' : 'false');
+    b.title = navn;
+    b.setAttribute('aria-label', navn);
+  }
+  if (typeof fsSynkStolpe === 'function') fsSynkStolpe();
+}
+function settMedier(on) {
+  _visMedier = !!on;
+  try { localStorage.setItem(MEDIER_KEY, _visMedier ? '1' : '0'); } catch (e) { /* ignorer */ }
+  oppdaterMTog();
+  updateMap(computeScores());
 }
 function updateStedVisibility() {
   if (!map) return;
@@ -2621,12 +2669,12 @@ function updateMap(scores) {
   });
   // Show photo markers only when their zone is active
   photoMarkers.forEach(({ mk, zone, photosIdx }) => {
-    const show = activeZone === zone && mediaPassesFilter(PHOTOS[photosIdx]);
+    const show = _visMedier && activeZone === zone && mediaPassesFilter(PHOTOS[photosIdx]);
     mk.setOpacity(show ? 1 : 0);
     if (mk._icon) mk._icon.style.pointerEvents = show ? 'auto' : 'none';
   });
   videoMarkers.forEach(({ mk, zone, video }) => {
-    const show = activeZone === zone && mediaPassesFilter(video);
+    const show = _visMedier && activeZone === zone && mediaPassesFilter(video);
     mk.setOpacity(show ? 1 : 0);
     if (mk._icon) mk._icon.style.pointerEvents = show ? 'auto' : 'none';
   });
@@ -3443,6 +3491,12 @@ function fsSynkStolpe() {
     const navn = _visParkering ? 'Skjul parkering' : 'Vis parkering';
     sP.title = navn; sP.setAttribute('aria-label', navn); sP.setAttribute('aria-pressed', _visParkering ? 'true' : 'false');
   }
+  const sM = document.getElementById('fsSM');
+  if (sM) {
+    const navnM = _visMedier ? 'Skjul bilder og video' : 'Vis bilder og video';
+    sM.classList.toggle('aktiv', _visMedier);
+    sM.title = navnM; sM.setAttribute('aria-label', navnM); sM.setAttribute('aria-pressed', _visMedier ? 'true' : 'false');
+  }
 }
 
 let _fsObs = null;
@@ -3642,7 +3696,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.080</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.081</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
