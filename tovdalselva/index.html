@@ -123,8 +123,8 @@ h1 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spa
 /* Av/på for bilde- og videomarkørene i valgt sone, rett til høyre for P (for +/− når P er skjult). */
 .m-tog { position:absolute; left:calc(100% + 46px); top:-2px; width:30px; height:30px; box-sizing:content-box; border:2px solid rgba(0,0,0,0.2); border-radius:4px; background:#fff; background-clip:padding-box; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; }
 .p-tog[style*="none"] ~ .m-tog { left:calc(100% + 6px); }
-.m-tog span { position:relative; box-sizing:border-box; width:20px; height:20px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; background:#a0aec0; }
-.m-tog.on span { background:#0f2d4a; }
+.m-tog span { position:relative; box-sizing:border-box; width:24px; height:24px; border-radius:4px; display:flex; align-items:center; justify-content:center; }
+.m-tog:not(.on) svg { filter:grayscale(1) opacity(.5); }
 .m-tog:not(.on) span::after { content:''; position:absolute; width:24px; height:2px; background:#4a5568; transform:rotate(-45deg); }
 .m-tog:hover { background:#f4f4f4; }
 .m-tog:focus-visible { outline:2px solid #3182ce; outline-offset:1px; }
@@ -511,6 +511,12 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
 }
 .wheel-hint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1100; background:rgba(15,45,74,0.85); color:#fff; font-size:0.72rem; font-weight:700; padding:8px 14px; border-radius:8px; pointer-events:none; opacity:0; transition:opacity 0.2s; white-space:nowrap; }
 .wheel-hint.vis { opacity:1; }
+/* Medieknappen i stolpen viser markørene i miniatyr: hvit også når den er på (blå ring), fordi
+   den blå bildeprikken forsvinner på blå bakgrunn. Gråtone og strek når den er av. */
+#fsSM .fs-p { width:30px; height:30px; background:transparent; }
+#fsSM.aktiv { background:#fff; box-shadow:0 0 0 3px #2b6cb0, 0 2px 8px rgba(0,0,0,0.3); }
+#fsSM.aktiv .fs-p { background:transparent; }
+#fsSM:not(.aktiv) svg { filter:grayscale(1) opacity(.5); }
 /* Lave mobilskjermer i fullskjerm: litt mindre knapper i stolpen, så alle får plass. */
 @media (max-width: 520px) and (max-height: 640px) {
   #mapFs.fs-on #fsStack { gap:5px; }
@@ -614,7 +620,7 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
   <button type="button" class="fs-rund" id="fsSUt2" onclick="map.zoomOut()" title="Zoom ut" aria-label="Zoom ut">−</button>
   <button type="button" class="fs-rund" id="fsSDesinf" onclick="fsTrykk('#map .knapp-desinf')" title="Nærmeste desinfeksjonspost" aria-label="Nærmeste desinfeksjonspost"></button>
   <button type="button" class="fs-rund" id="fsSP" onclick="settParkering(!_visParkering)" title="Vis parkering" aria-label="Vis parkering"><span class="fs-p">P</span></button>
-  <button type="button" class="fs-rund" id="fsSM" onclick="settMedier(!_visMedier)" title="Skjul bilder og video" aria-label="Skjul bilder og video"><span class="fs-p"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span></button>
+  <button type="button" class="fs-rund" id="fsSM" onclick="settMedier(!_visMedier)" title="Skjul bilder og video" aria-label="Skjul bilder og video"><span class="fs-p"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(9.2 9.6)"><circle r="7.6" fill="#0f2d4a" stroke="#fff" stroke-width="1.6"/><g transform="scale(1.25)"><path d="M-3.2-1.5h1.3l.8-1.1h2.2l.8 1.1h1.3v4.2h-6.4z" fill="#fff"/><circle cx="0" cy=".55" r="1.25" fill="#0f2d4a"/></g></g><circle cx="17" cy="17" r="5.8" fill="#c53030" stroke="#fff" stroke-width="1.6"/><path d="M15.5 14.4v5.2l4.4-2.6z" fill="#fff"/></svg></span></button>
   <div class="fs-lag"><button type="button" class="fs-rund" id="fsSLag" onclick="fsLagMeny(event)" title="Bakgrunnskart" aria-label="Velg bakgrunnskart" aria-expanded="false">🗺️</button><div class="fs-lag-meny" id="fsLagMeny"></div></div>
 </div>
 <div id="fsTips" class="fs-tips" role="status" aria-live="polite"></div>
@@ -2202,7 +2208,7 @@ function settParkering(on) {
 // Bilde- og videomarkørene i valgt sone kan slås av, så de ikke dekker elva. På som standard;
 // valget huskes på tvers av elvene.
 const MEDIER_KEY = 'elvesona_medier';
-const KAMERA_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
+const KAMERA_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(9.2 9.6)"><circle r="7.6" fill="#0f2d4a" stroke="#fff" stroke-width="1.6"/><g transform="scale(1.25)"><path d="M-3.2-1.5h1.3l.8-1.1h2.2l.8 1.1h1.3v4.2h-6.4z" fill="#fff"/><circle cx="0" cy=".55" r="1.25" fill="#0f2d4a"/></g></g><circle cx="17" cy="17" r="5.8" fill="#c53030" stroke="#fff" stroke-width="1.6"/><path d="M15.5 14.4v5.2l4.4-2.6z" fill="#fff"/></svg>';
 let _visMedier = true;
 try { _visMedier = localStorage.getItem(MEDIER_KEY) !== '0'; } catch (e) { /* ignorer */ }
 function oppdaterMTog() {
@@ -3968,7 +3974,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.028</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.029</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
