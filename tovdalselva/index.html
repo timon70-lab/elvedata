@@ -394,6 +394,8 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
 #mapFs.fs-on #photoPanel { position:absolute; right:12px; bottom:12px; z-index:9600; width:465px; max-width:calc(100vw - 24px); max-height:calc(100vh - 24px); overflow:auto; margin-top:0; }
 #mapFs.fs-on #photoPanel .photo-img { max-height:420px; }
 #mapFs.fs-on #photoFs { z-index:9900; }
+/* Rekorddag-kortet flyttes inn i kartet når det åpnes i fullskjerm, og må ligge over alt der. */
+#mapFs.fs-on .rd-overlay { z-index:9950; }
 /* Fullskjerm: alle sliderne i kontrollboksen, soneinfo som sidepanel til venstre */
 #mapFs.fs-on #fsCtrlBox .dual-slider { width:auto; flex:1 1 auto; min-width:0; }
 #mapFs.fs-on #zoneInfoPanel { position:absolute; left:12px; top:236px; width:360px; max-width:calc(100vw - 24px); max-height:calc(100% - 236px - 84px); overflow:auto; margin:0; z-index:9590; box-shadow:0 4px 18px rgba(0,0,0,0.28); }
@@ -3974,7 +3976,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.029</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.030</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
@@ -4111,7 +4113,12 @@ function openRekorddag(zone) {
       + '<div class="rd-h">Rangering</div><div class="rd-txt">' + rang + '</div>'
       + '<div class="rd-foot">Fangstdata fra Inatur lakseb\u00f8rs, vannf\u00f8ring fra NVE-stasjon Flakksvann.</div>'
     + '</div></div>';
-  document.getElementById('rdOverlay').classList.add('open');
+  var rdOv = document.getElementById('rdOverlay');
+  // I fullskjerm vises bare kartet og det som ligger inni det, så kortet må flyttes dit.
+  var rdFs = document.getElementById('mapFs');
+  var rdHjem = (typeof _mapFsOn !== 'undefined' && _mapFsOn && rdFs) ? rdFs : document.body;
+  if (rdOv.parentNode !== rdHjem) rdHjem.appendChild(rdOv);
+  rdOv.classList.add('open');
 }
 
 function lukkRekorddag() {
