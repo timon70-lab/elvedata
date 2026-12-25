@@ -57,6 +57,10 @@ Slik regnes sonene ut:
     ikke hører til sonen. Linja må gå fra land til land, tvers over greina. Bitene
     som ikke berører midtlinja tas bort (Mandalselva Sone 3: greina østover ved
     Øyslebø og armen Skoptet ved Skaue).
+  * grenselinjer = liste av [[lat, lon], ...] i oppsettet: en sonegrense tegnet gjennom
+    oppmålte punkter fra bredd til bredd, i stedet for et rett kutt vinkelrett på
+    midtlinja. Den kan ha knekk. Sonepunkter i ZONE_COORDS som ligger på linja (innenfor
+    3 m) bruker den som grense (Audna Sone 4 ved Melhusfossen).
 
 Bruk:
     python scripts/sonepolygoner.py otra           # lag polygonene
@@ -85,6 +89,9 @@ DESIMALER = 5         # ~1 m
 # Settes av behandle() når oppsettet har kutt_i_vann = true: (vannflate med øyene
 # fylt inn, forlengelse inn på land i meter). Se kutt().
 KUTT_I_VANN = None
+
+# Settes av behandle() fra oppsettets grenselinjer: liste av (mål langs midtlinja, linje).
+GRENSELINJER = []
 
 
 # ---------------------------------------------------------------- OSM
@@ -250,6 +257,16 @@ def skillelinje_vest_for_øyer(midt, vann, øyer):
     return LineString(før[:-1] + punkter + etter[1:])
 
 
+def forleng_linje(linje, meter):
+    """Linja med første og siste stykke forlenget rett fram, knekkene beholdt."""
+    c = list(linje.coords)
+
+    def ut(a, b):
+        d = math.hypot(a[0] - b[0], a[1] - b[1]) or 1.0
+        return (a[0] + (a[0] - b[0]) / d * meter, a[1] + (a[1] - b[1]) / d * meter)
+    return LineString([ut(c[0], c[1])] + c + [ut(c[-1], c[-2])])
+
+
 def kutt(midt, korridor, m, forleng=None):
     """Linjestykket på tvers av korridoren gjennom midtlinja ved mål m.
     Bare delen som henger sammen med midtlinja tas med, så kuttet ikke
@@ -259,6 +276,12 @@ def kutt(midt, korridor, m, forleng=None):
     nx, ny = -ty, tx
     L = 2000.0
     lang = LineString([(p.x - nx * L, p.y - ny * L), (p.x + nx * L, p.y + ny * L)])
+    egen = next((g for gm, g in GRENSELINJER if abs(gm - m) < 0.5), None)
+    if egen is not None:
+        # Oppmålt grense: følg punktene, og forleng endestykkene rett innover land.
+        biter = forleng_linje(egen, L).intersection(korridor)
+        biter = [b for b in getattr(biter, 'geoms', [biter]) if b.length > 0]
+        return forleng_linje(min(biter, key=lambda g: g.distance(p)), 5)
     if KUTT_I_VANN:
         # Mål kuttet fra bredd til bredd i vannflaten (øyene fylt inn) og forleng det
         # inn på land. I trange svinger smelter landstripene sammen, og da ville et
@@ -528,8 +551,20 @@ def behandle(elv, hent=False, ut_fil=None):
 
     spesial = oppsett.get('soner', {})
 
+    GRENSELINJER.clear()
+    for pkter in oppsett.get('grenselinjer', []):
+        g = LineString([xy(lon, lat) for lat, lon in pkter])
+        kryss = g.intersection(midt)
+        if kryss.geom_type != 'Point':
+            sys.exit('Grenselinja %s må krysse midtlinja nøyaktig én gang.' % pkter)
+        GRENSELINJER.append((midt.project(kryss), g))
+        print('  grenselinje ved %.0f m (%.0f m lang)' % (midt.project(kryss), g.length))
+
     def mål(pkt):
         p = Point(xy(pkt[1], pkt[0]))
+        for gm, g in GRENSELINJER:
+            if g.distance(p) < 3:
+                return gm, midt.distance(p)
         return midt.project(p), midt.distance(p)
 
     # Mål og avstand til midtlinja for hvert sonepunkt - til kontroll.
