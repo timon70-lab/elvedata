@@ -13,7 +13,7 @@ Skillet mellom vest- og østsiden er flyttet til midten av elva på tre streknin
 - Kulpen øverst i Strædethylen mot Laksehylen: opptil 22 m, ca. 140 m langs elva.
 
 Sju grensepunkter registrert i kartet 2026-12-27 er lagt inn i `ZONE_COORDS` og polygonene:
-- Fossefjellene syd: nedre og øvre grense. Sonen starter nå ca. 80 m lenger opp enn før.
+- Fossefjellene syd: nedre og øvre grense. Startpunktet er flyttet ca. 110 m oppover.
 - Fossefjellene: øvre grense. Nedre grense er satt lik øvre grense for Fossefjellene syd, ellers
   ville de to sonene overlappet.
 - Grimefossen A: nedre og øvre grense.
