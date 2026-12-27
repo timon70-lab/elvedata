@@ -690,7 +690,7 @@ def behandle(elv, hent=False, ut_fil=None):
             mb = grense(regel.get('til', 'slutt'), m1)
             # Klipp fra hele korridoren (et kutt akkurat i sonegrensa treffer ikke sonens egen flate).
             bit = strekning(midt, korridor, ma, mb).intersection(flate)
-            feil_side = side(midt, bit, 'vest' if regel['side'] == 'øst' else 'øst')
+            feil_side = side(skille_midt, bit, 'vest' if regel['side'] == 'øst' else 'øst')
             før = flate.area
             flate = flate.difference(feil_side.buffer(0.5))
             print('    %s: kun %s-siden på %.0f–%.0f m (%.0f m lang), fjernet %.0f m²'
