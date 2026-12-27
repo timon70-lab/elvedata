@@ -60,6 +60,10 @@ Slik regnes sonene ut:
     ikke hører til sonen. Linja må gå fra land til land, tvers over greina. Bitene
     som ikke berører midtlinja tas bort (Mandalselva Sone 3: greina østover ved
     Øyslebø og armen Skoptet ved Skaue).
+  * skille = liste av linjer [[lat, lon], ...], tegnet oppover elva: skillet mellom vest-
+    og østsiden på en strekning der OSM-midtlinja ikke ligger midt i elva, f.eks. fordi
+    en sandbank er tegnet som land (Mandalselva ved Fuskeland C og Bringsdal C). Første
+    og siste punkt skal ligge på midtlinja. Kuttene på tvers bruker fortsatt midtlinja.
   * grenselinjer = liste av [[lat, lon], ...] i oppsettet: en sonegrense tegnet gjennom
     oppmålte punkter fra bredd til bredd, i stedet for et rett kutt vinkelrett på
     midtlinja. Den kan ha knekk. Sonepunkter i ZONE_COORDS som ligger på linja (innenfor
@@ -261,6 +265,19 @@ def skillelinje_vest_for_øyer(midt, vann, øyer):
     før = list(substring(midt, 0, lo).coords) if lo > 0 else []
     etter = list(substring(midt, hi, midt.length).coords) if hi < midt.length else []
     return LineString(før[:-1] + punkter + etter[1:])
+
+
+def flytt_skille(midt, linjer):
+    """Midtlinja med strekningene i linjer byttet ut (se «skille» i docstringen øverst)."""
+    for l in linjer:
+        a, b = midt.project(Point(l.coords[0])), midt.project(Point(l.coords[-1]))
+        if a >= b or max(midt.distance(Point(l.coords[0])), midt.distance(Point(l.coords[-1]))) > 3:
+            sys.exit('skille må starte og slutte på midtlinja og gå oppover elva.')
+        midt = LineString(list(substring(midt, 0, a).coords)[:-1] + list(l.coords) +
+                          list(substring(midt, b, midt.length).coords)[1:])
+    if not midt.is_simple:
+        sys.exit('skille krysser midtlinja.')
+    return midt
 
 
 def forleng_linje(linje, meter):
@@ -557,6 +574,9 @@ def behandle(elv, hent=False, ut_fil=None):
 
     spesial = oppsett.get('soner', {})
 
+    skille_midt = flytt_skille(midt, [LineString([xy(lon, lat) for lat, lon in l])
+                                      for l in oppsett.get('skille', [])])
+
     GRENSELINJER.clear()
     for pkter in oppsett.get('grenselinjer', []):
         g = LineString([xy(lon, lat) for lat, lon in pkter])
@@ -646,7 +666,7 @@ def behandle(elv, hent=False, ut_fil=None):
             print('ADVARSEL: %s ble tom' % z['navn'])
             continue
         if z['side']:
-            skille = midt
+            skille = skille_midt
             if z.get('øyer_øst'):
                 øyer = []
                 for vid in z['øyer_øst']:
