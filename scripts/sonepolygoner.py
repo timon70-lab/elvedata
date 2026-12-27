@@ -21,7 +21,8 @@ Slik regnes sonene ut:
     i stedet for midtlinja (Mandalselva Sone 4 over demningen, der midtlinja
     mangler gjennom magasinet). vann = relasjoner, linjer = elveveier som fyller
     hull mellom vannflatene, kutt = [{vei, punkt}] der punkt er [lat, lon],
-    "start" eller "slutt". Sonen er biten som henger sammen med startpunktet.
+    "start" eller "slutt", eller [{linje}] med to punkter fra bredd til bredd for en
+    oppmålt grense. Sonen er biten som henger sammen med startpunktet.
   * En delsone (forelder satt) går fra sin egen start til sin egen slutt, og
     klippes ut av hovedsonen: den er en egen sone med eget kort.
     behold_hel = true på hovedsonen lar den beholde hele strekningen, med
@@ -45,6 +46,8 @@ Slik regnes sonene ut:
   * osm.midtlinje_ut = liste av [lat, lon], ytterst først: forlenger midtlinja fra
     munningen og ut i sjøen, når sonen går lenger ut enn OSM-elvelinja (Mandalselva
     Sone 1, der grensen går fra Sjøsanden til Østerland). Brukes sammen med osm.sjø.
+  * osm.midtlinje_opp = liste av [lat, lon], nederst først: forlenger midtlinja oppover fra
+    enden av OSM-elvelinja (Mandalselva Laksehylen, som går forbi demningen til brua).
   * korridor_maks = meter: korridoren klippes til denne avstanden fra midtlinja, så
     sideelver som henger med i OSM-flaten ikke blir med i sonene (Lygna).
   * utelat_øy_med_kanal = OSM-id til en vei i øyas ring. Øya, sidekanalen
@@ -55,7 +58,7 @@ Slik regnes sonene ut:
     i stedet for langs midtlinja. Øyene og vannet øst for dem hører til østsiden
     (Mandalselva Holmegård og Nedre Nøding). Skillet glir over i midtlinja over
     OVERGANG_M meter forbi øyspissene, så det henger sammen.
-  * kutt_grein = liste av [[lat, lon], [lat, lon]] for en sone: en rett linje over
+  * kutt_grein = liste av [[lat, lon], [lat, lon], ...] for en sone: en linje over
     munningen til en sidegrein (sideelv, sidearm) som henger med i OSM-flaten, men
     ikke hører til sonen. Linja må gå fra land til land, tvers over greina. Bitene
     som ikke berører midtlinja tas bort (Mandalselva Sone 3: greina østover ved
@@ -166,6 +169,9 @@ def les_osm(elv, oppsett, xy):
     ut = oppsett['osm'].get('midtlinje_ut')
     if ut:
         midt = LineString([xy(lon, lat) for lat, lon in ut] + list(midt.coords))
+    opp = oppsett['osm'].get('midtlinje_opp')
+    if opp:
+        midt = LineString(list(midt.coords) + [xy(lon, lat) for lat, lon in opp])
 
     # Vannflaten: ytre ringer minus indre (øyer).
     ytre, indre, indre_id = [], [], []
@@ -471,6 +477,11 @@ def egen_flate(elv, spek, zc_sone, bredde, xy):
     # stikker forbi kuttene klippes bort med lange kutt.
     snitt_kort, snitt_lang = [], []
     for k in spek.get('kutt', []):
+        if 'linje' in k:
+            l = LineString([xy(lon, lat) for lat, lon in k['linje']])
+            snitt_kort.append(forleng_linje(l, 3))
+            snitt_lang.append(forleng_linje(l, 3 * bredde + 50))
+            continue
         pk = k['punkt']
         pk = zc_sone['s'] if pk == 'start' else zc_sone['e'] if pk == 'slutt' else pk
         vei = veier[k['vei']]
@@ -696,8 +707,9 @@ def behandle(elv, hent=False, ut_fil=None):
             print('    %s: kun %s-siden på %.0f–%.0f m (%.0f m lang), fjernet %.0f m²'
                   % (z['navn'], regel['side'], min(ma, mb), max(ma, mb), abs(mb - ma), før - flate.area))
         # Sidegreiner som ikke hører til sonen: del ved kuttlinja, behold det som berører midtlinja.
-        for a, b in z.get('kutt_grein', []):
-            linje = LineString([xy(a[1], a[0]), xy(b[1], b[0])])
+        for pkter in z.get('kutt_grein', []):
+            a, b = pkter[0], pkter[-1]
+            linje = LineString([xy(lon, lat) for lat, lon in pkter])
             biter = list(split(flate, linje).geoms)
             behold = [bit for bit in biter if bit.distance(midt) < 1]
             if len(biter) < 2 or not behold:
