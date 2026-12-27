@@ -42,6 +42,9 @@ Slik regnes sonene ut:
     midtlinja starter legges til vannflaten (Lygna ved Kvavik). Bare sjøen innenfor
     sjø_bredde meter (standard 200) fra midtlinja tas med, så sonen ikke blir en
     firkant ute i fjorden.
+  * osm.midtlinje_ut = liste av [lat, lon], ytterst først: forlenger midtlinja fra
+    munningen og ut i sjøen, når sonen går lenger ut enn OSM-elvelinja (Mandalselva
+    Sone 1, der grensen går fra Sjøsanden til Østerland). Brukes sammen med osm.sjø.
   * korridor_maks = meter: korridoren klippes til denne avstanden fra midtlinja, så
     sideelver som henger med i OSM-flaten ikke blir med i sonene (Lygna).
   * utelat_øy_med_kanal = OSM-id til en vei i øyas ring. Øya, sidekanalen
@@ -156,6 +159,9 @@ def les_osm(elv, oppsett, xy):
         if midt.geom_type != 'LineString':
             sys.exit('Midtlinja henger ikke sammen (%d deler).' % len(midt.geoms))
         midt = LineString(list(midt.coords)[::-1])
+    ut = oppsett['osm'].get('midtlinje_ut')
+    if ut:
+        midt = LineString([xy(lon, lat) for lat, lon in ut] + list(midt.coords))
 
     # Vannflaten: ytre ringer minus indre (øyer).
     ytre, indre, indre_id = [], [], []

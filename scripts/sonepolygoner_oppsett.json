@@ -20,8 +20,16 @@
     }
   },
   "mandalselva": {
-    "osm": { "midtlinje": [5083244], "vann": [4039102] },
+    "osm": {
+      "midtlinje": [5083244], "vann": [4039102],
+      "sjø": [58.012, 7.445, 58.024, 7.462],
+      "midtlinje_ut": [[58.01925, 7.4545], [58.02008, 7.45611]]
+    },
+    "sjø_bredde": 250,
     "bredde_land": 40,
+    "grenselinjer": [
+      [[58.020885, 7.453451], [58.018691, 7.456756]]
+    ],
     "egne_grenser": true,
     "kutt_i_vann": true,
     "soner": {
