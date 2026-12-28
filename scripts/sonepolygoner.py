@@ -46,6 +46,8 @@ Slik regnes sonene ut:
   * osm.midtlinje_ut = liste av [lat, lon], ytterst først: forlenger midtlinja fra
     munningen og ut i sjøen, når sonen går lenger ut enn OSM-elvelinja (Mandalselva
     Sone 1, der grensen går fra Sjøsanden til Østerland). Brukes sammen med osm.sjø.
+    Den nederste sonen går ellers helt til munningen, men stopper ved en grenselinje
+    hvis startpunktet ligger på den (Otra Sone 1, fra Tangen til Galgebergtangen).
   * osm.midtlinje_opp = liste av [lat, lon], nederst først: forlenger midtlinja oppover fra
     enden av OSM-elvelinja (Mandalselva Laksehylen, som går forbi demningen til brua).
   * korridor_maks = meter: korridoren klippes til denne avstanden fra midtlinja, så
@@ -670,7 +672,7 @@ def behandle(elv, hent=False, ut_fil=None):
             m0 = z['ms']
             høyere = [m for m in starter if m > round(m0, 1)]
             m1 = høyere[0] if høyere else z['me']
-            if round(m0, 1) == min(starter):
+            if round(m0, 1) == min(starter) and not any(abs(gm - m0) < 0.5 for gm, _ in GRENSELINJER):
                 m0 = min(m0, 0.0)                         # nederste sone til munningen
         flate = strekning(midt, korridor, m0, m1)
         if flate.is_empty:
