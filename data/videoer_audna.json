@@ -35,5 +35,16 @@
     "dateISO": "2026-08-15",
     "timeUTC": "16:19",
     "vannforing": 0
+  },
+  {
+    "id": "V-004",
+    "zone": "Sone4",
+    "lat": 58.125512,
+    "lon": 7.339495,
+    "youtubeId": "SVtbuPRDjko",
+    "caption": "Sone 4",
+    "dateISO": "2026-08-15",
+    "timeUTC": "16:23",
+    "vannforing": 0
   }
 ]
