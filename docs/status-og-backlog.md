@@ -26,9 +26,14 @@ Admin har seksjonene Nyheter, Media, Sesong, Tilbakemeldinger, Feltpunkter, Scor
 Nøkler og tilgang.
 
 ## Kjent teknisk gjeld
-- «Ikke åpnet ennå» (sone som åpner senere enn elva), raden «Stengte dager» og sesonglinja i
-  banneret fra `sesong.json` finnes kun i Otra (v1.107). Ved utrulling: legg elva inn i
-  `SES_VISER_IKKE_APNET` i `admin/index.html`, så forhåndsvisningen stemmer.
+- Audna: «Stengt onsdager» står som fast tekst i merknadene for alle ti sonene, men ligger ikke i
+  `sesong.json`, så kartet viser «Åpen i dag» på onsdager i sesongen. Fangstloggen 2016–2026 tyder
+  på at det ikke gjelder alle: få onsdagsfangster i Sone5, 5A og Sone8, men like mange som ellers i
+  Sone3 og Sone4. Per Lasse avklarer per sone, så legges dagene inn i admin og teksten fjernes.
+- Mandalselva 1.–15. september: bare Sone 4 med delsoner er åpen, men de andre sonene vises med
+  vanlig scorefarge og uten status (`soneStatus` gir `utenfor`).
+- `tegnSesongBanner()` slår sammen flere enn tre soner med samme dato («7 soner til 15. september»)
+  i alle elver unntatt Otra, som lister alle.
 - Desinfeksjonsposter finnes kun i Otra. Koden (`fetchDesinf`, `nearestPost`, «Nærmeste
   desinfeksjonspost»-knappen, `desinfZoneHtml`) er med i alle seks kart etter kartoppgraderingen;
   det som mangler, er postene for de fem andre elvene i `data/desinfisering.json`.
