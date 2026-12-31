@@ -7,8 +7,8 @@
       "start": "MM-DD, sesongstart",
       "slutt": "MM-DD, sesongslutt",
       "tillegg": "Fritekst som limes pa etter datointervallet ved visning. Tom streng = ingen tillegg.",
-      "soner": "Kun soner som avviker. start/slutt = null betyr arv fra elvas datoer.",
-      "ukedager": "Per elv (ikke under soner, saa admin ikke overskriver): sone -> liste av {dager: [man,tir,ons,tor,fre,lor,son], grad: stengt|delvis, tekst}. Gjelder bare i sesong."
+      "soner": "Kun soner som avviker. start/slutt = null betyr arv fra elvas datoer. stengt: true = stengt hele sesongen, tillegg er da begrunnelsen.",
+      "ukedager": "Per elv, redigeres i admin under Soneavvik. Soner som bare har ukedager skal ikke ha post under soner (da arves ikke tillegget): sone -> liste av {dager: [man,tir,ons,tor,fre,lor,son], grad: stengt|delvis, tekst}. Gjelder bare i sesong."
     }
   },
   "elver": {

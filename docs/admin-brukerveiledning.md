@@ -131,9 +131,16 @@ dashbordene.
 - Velg elv, og sett **sesongstart** og **sesongslutt**. Datoene styrer markørfasen på kartet.
 - **Tillegg** er fritekst som vises etter datointervallet i dashbordet, f.eks. «(2026)».
   Påvirker ikke kartet.
-- **Soneavvik**: legg inn kun soner som avviker på datoer, tillegg eller begge.
-  «Arv datoer fra elva» beholder elvas datoer for sonen. (`stengt: true` i fila, som for
-  Otra Sone 5B Øst, settes ikke fra skjemaet.)
+- **Soneavvik**: legg inn kun soner som skiller seg fra elva. Alt styres herfra, for alle seks
+  elver:
+  - **Stengt hele sesongen** — sonen vises som stengt i elvekartet. Skriv gjerne en begrunnelse.
+  - **Bruk elvas datoer** — fjern haken for å gi sonen egne datoer.
+  - **Tillegg** — fritekst etter datoene. Nye avvik starter med elvas tillegg.
+  - **Faste stengte ukedager** — f.eks. grunneierdager. Velg dager, «Stengt» eller «Delvis
+    stengt», og en forklaring. Gjelder bare i sesong. Flere sett kan legges til per sone.
+- «Lagre sone» oppdaterer bare skjemaet. Endringen tas i bruk når du trykker **Lagre til GitHub**.
+- **Fjern** tar bort alle avvik for sonen, også stengt og ukedager, etter bekreftelse.
+- Forhåndsvisningen viser dagsstatusen for valgt sone på den simulerte datoen.
 - ⚠️ Lagring slår inn på oversiktskartet umiddelbart — en feil dato kan sette en elv til
   «stengt» midt i sesongen.
 - Kartelver uten dashboard (Storelva, Nidelva, Kvina m.fl.) har bare start og slutt —

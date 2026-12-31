@@ -194,6 +194,22 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
 .ses-add-actions .save { background: #dcfce7; color: #166534; }
 .ses-add-actions .save:hover { background: #bbf7d0; }
 .ses-add-actions .cancel { background: #f1f5f9; color: #475569; }
+.ses-chk { display: flex !important; align-items: center; gap: 6px; font-size: 0.75rem !important; color: #475569; margin-top: 10px; }
+.ses-chk input { width: auto; margin: 0; }
+.ses-regel { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-top: 8px; }
+.ses-dager { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.ses-dager button { padding: 5px 9px; font-size: 0.74rem; border-radius: 5px; background: #f1f5f9; color: #475569; }
+.ses-dager button:hover { background: #e2e8f0; }
+.ses-dager button.paa { background: #334155; color: #fff; }
+.ses-regel-rad { display: flex; gap: 6px; align-items: center; }
+.ses-regel-rad select { flex: 0 0 128px; width: 128px; padding: 7px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.78rem; background: #fff; }
+.ses-regel-rad input { flex: 1; min-width: 0; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.78rem; }
+.ses-regel-rad button { background: #fee2e2; color: #b91c1c; padding: 6px 9px; font-size: 0.75rem; }
+.ses-regel-rad button:hover { background: #fecaca; }
+.ses-pv-status { font-size: 0.78rem; line-height: 1.45; border-radius: 6px; padding: 7px 9px; margin-bottom: 8px; background: #1e293b; color: #cbd5e1; }
+.ses-pv-status.stengt { background: #7f1d1d; color: #fee2e2; }
+.ses-pv-status.delvis { background: #78350f; color: #fef3c7; }
+.ses-pv-status.apen { background: #14532d; color: #dcfce7; }
 .ses-nodash { font-size: 0.7rem; color: #6d28d9; background: #ede9fe; border-radius: 6px;
         padding: 7px 10px; margin-bottom: 10px; line-height: 1.4; }
 #sesStatus { font-size: 0.8rem; margin-top: 10px; min-height: 1.2em; }
@@ -532,15 +548,18 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
         <div class="ses-sec-hdr">
           <h3>Soneavvik</h3><span class="ses-count" id="sesOvrCount"></span>
         </div>
-        <div class="hint" style="margin-top:0">En sone kan avvike på datoer, på tillegg, eller begge.</div>
+        <div class="hint" style="margin-top:0">En sone kan ha egne datoer, eget tillegg, være stengt hele sesongen eller ha faste stengte ukedager.</div>
         <div id="sesOvrList"></div>
 
         <div id="sesAddBox" class="ses-add-box" style="display:none">
           <label>Sone
             <select id="sesAddZone"></select>
           </label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:#475569;margin-top:8px">
-            <input type="checkbox" id="sesAddArv" onchange="sesToggleArv()"> Arv datoer fra elva
+          <label class="ses-chk">
+            <input type="checkbox" id="sesAddStengt" onchange="sesOnStengt()"> 🚫 Stengt hele sesongen
+          </label>
+          <label class="ses-chk" id="sesAddArvLbl">
+            <input type="checkbox" id="sesAddArv" onchange="sesToggleArv()"> Bruk elvas datoer
           </label>
           <div id="sesAddDates" class="ses-date-grid" style="margin-top:6px">
             <div>
@@ -552,9 +571,16 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
               <div class="ses-date-pair"><select id="sesAddSluttD"></select><select id="sesAddSluttM"></select></div>
             </div>
           </div>
-          <label style="margin-top:8px">Tillegg for denne sonen
+          <label style="margin-top:10px"><span id="sesAddTilleggLbl">Tillegg etter datoene</span>
             <input type="text" id="sesAddTillegg" placeholder="valgfritt">
           </label>
+          <div id="sesAddUkedager" style="margin-top:12px">
+            <label>Faste stengte ukedager (gjelder bare i sesong)</label>
+            <div id="sesRegler"></div>
+            <div class="save-row" style="margin-top:8px">
+              <button class="secondary" onclick="sesNyRegel()">+ Legg til ukedager</button>
+            </div>
+          </div>
           <div class="ses-add-actions">
             <button class="save" onclick="sesLagreAvvik()">Lagre sone</button>
             <button class="cancel" onclick="sesLukkAdd()">Avbryt</button>
@@ -585,6 +611,7 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
 
       <div class="ses-pv" id="sesPvWrap">
         <div class="ses-pv-title" id="sesPvTitle">Sone-infopanel</div>
+        <div class="ses-pv-status" id="sesPvStatus"></div>
         <div class="ses-zi" id="sesPvRow"><span class="ses-zi-l">Sesong</span><span class="ses-zi-v" id="sesPvVal">—</span></div>
         <div class="ses-pv-note" id="sesPvNote"></div>
       </div>
@@ -598,10 +625,10 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
         <div style="margin-top:10px">
           <label style="color:#94a3b8">Simulert dato</label>
           <div class="ses-date-pair">
-            <select id="sesSimD" onchange="sesTegnKart()"></select><select id="sesSimM" onchange="sesTegnKart()"></select>
+            <select id="sesSimD" onchange="sesOnSim()"></select><select id="sesSimM" onchange="sesOnSim()"></select>
           </div>
         </div>
-        <div class="hint" style="color:#94a3b8">Åpningsvinduet er 30 dager.</div>
+        <div class="hint" style="color:#94a3b8">Åpningsvinduet er 30 dager. Datoen brukes også til dagsstatusen for sonen over.</div>
       </div>
     </div>
 
@@ -3150,6 +3177,7 @@ function sesFmt(md) {
 function sesHarDash(e) { return !!(SONER && SONER[e]); }
 
 async function sesLast() {
+  sesLukkAdd();
   sesStatus('Henter sesong \u2026', false);
   try {
     const r = await fetchJsonFile(SESONG_PATH);
@@ -3230,9 +3258,52 @@ function sesTegn(sync) {
   sesTegnKart();
 }
 
+/* Et soneavvik kan ligge to steder i sesong.json, slik elvekartene leser det:
+   elver[elv].soner[sone]    -> egne datoer, tillegg og stengt (hele sesongen)
+   elver[elv].ukedager[sone] -> faste stengte ukedager [{dager, grad, tekst}]
+   Har sonen bare ukedager, skal den IKKE ha noen post under soner: en post der gjør at
+   elvas tillegg ikke arves. */
+const SES_DAG = ['man','tir','ons','tor','fre','lor','son'];
+const SES_DAGNAVN = { man:'mandag', tir:'tirsdag', ons:'onsdag', tor:'torsdag',
+                      fre:'fredag', lor:'lørdag', son:'søndag' };
+let sesRegler = [];        // reglene i skjemaet, kopi til «Lagre sone» trykkes
+let sesRedigerer = null;   // sonen som endres, null ved ny
+
+function sesUkedager(z) {
+  const u = sesData.elver[sesElv].ukedager;
+  return (u && u[z]) || [];
+}
+function sesHarAvvik(z) {
+  return sesData.elver[sesElv].soner[z] !== undefined || sesUkedager(z).length > 0;
+}
+function sesAvvikSoner() {
+  const e = sesData.elver[sesElv];
+  const alle = new Set([...Object.keys(e.soner), ...Object.keys(e.ukedager || {})].filter(sesHarAvvik));
+  const kjente = ((SONER && SONER[sesElv]) || []).filter(z => alle.has(z));
+  return kjente.concat([...alle].filter(z => kjente.indexOf(z) < 0));
+}
+function sesRegelTekst(r) {
+  const dager = SES_DAG.filter(d => (r.dager || []).includes(d)).map(d => SES_DAGNAVN[d]);
+  const liste = dager.length > 1 ? dager.slice(0, -1).join(', ') + ' og ' + dager[dager.length - 1] : (dager[0] || '');
+  return (r.grad === 'delvis' ? 'Delvis stengt ' : 'Stengt ') + liste;
+}
+// Kort oppsummering av alt som avviker for sonen, til lista.
+function sesAvvikTekst(z) {
+  const o = sesData.elver[sesElv].soner[z];
+  if (o && o.stengt) {
+    const t = sesStengtTekst(o);
+    return '🚫 Stengt hele sesongen' + (t ? ' — ' + t : '');
+  }
+  return (o ? [sesVisning(z)] : []).concat(sesUkedager(z).map(sesRegelTekst)).join(' · ');
+}
+// Elvekartene fjerner strekene i begrunnelsen (soneStatus). Samme regel her.
+function sesStengtTekst(o) {
+  return (o.tillegg || '').replace(/[\u2013\u2014-]/g, '').trim();
+}
+
 function sesTegnAvvik() {
   const e = sesData.elver[sesElv];
-  const keys = Object.keys(e.soner);
+  const keys = sesAvvikSoner();
   document.getElementById('sesOvrCount').textContent =
     keys.length === 0 ? 'ingen' : keys.length + (keys.length === 1 ? ' sone' : ' soner');
 
@@ -3248,10 +3319,10 @@ function sesTegnAvvik() {
         + '<div class="ses-ovr-val"></div></div>'
         + '<button class="edit-btn">Endre</button><button>Fjern</button>';
       row.querySelector('.ses-ovr-zone').textContent = z;
-      row.querySelector('.ses-ovr-val').textContent = sesVisning(z);
+      row.querySelector('.ses-ovr-val').textContent = sesAvvikTekst(z);
       const b = row.querySelectorAll('button');
       b[0].onclick = () => sesApneAdd(z);
-      b[1].onclick = () => { delete e.soner[z]; sesTegn(false); };
+      b[1].onclick = () => sesFjernAvvik(z);
       list.appendChild(row);
     });
   }
@@ -3260,7 +3331,7 @@ function sesTegnAvvik() {
   const forrige = ss.value;
   const soner = (SONER && SONER[sesElv]) || [];
   ss.innerHTML = '';
-  soner.forEach(z => ss.add(new Option(z + (e.soner[z] !== undefined ? '  \u27f5 avvik' : ''), z)));
+  soner.forEach(z => ss.add(new Option(z + (sesHarAvvik(z) ? '  \u27f5 avvik' : ''), z)));
   ss.value = soner.indexOf(forrige) >= 0 ? forrige : (keys[0] || soner[0] || '');
 }
 
@@ -3269,33 +3340,68 @@ function sesVisning(sone) {
   const o = sone ? e.soner[sone] : undefined;
   const st = (o && o.start) || e.start;
   const sl = (o && o.slutt) || e.slutt;
-  const t = o ? (o.tillegg || '') : (e.tillegg || '');
+  const t = (o ? (o.tillegg || '') : (e.tillegg || '')).trim();
+  if (o && o.stengt) return t;   // som i elvekartene: elvas datoer gjelder ikke
   if (!st || !sl) return t || '';
   let s = sesFmt(st) + ' \u2013 ' + sesFmt(sl);
   if (t) s += ' ' + t;
   return s;
 }
 
+function sesSimDato() {
+  const p = sesLesDato('sesSimD','sesSimM').split('-');
+  return new Date(new Date().getFullYear(), parseInt(p[0],10) - 1, parseInt(p[1],10), 12);
+}
+function sesOnSim() { sesTegnPreview(); sesTegnKart(); }
+
+// Samme regler som soneStatus() i elvekartene, slik at forhåndsvisningen stemmer med kartet.
+function sesDagsstatus(z) {
+  const e = sesData.elver[sesElv];
+  const o = e.soner[z];
+  if (o && o.stengt) {
+    return { klasse: 'stengt', tekst: '🚫 Stengt — ' + (sesStengtTekst(o) || 'Ikke åpen for ordinært fiske.') };
+  }
+  const d = sesSimDato();
+  const md = String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const kode = SES_DAG[(d.getDay() + 6) % 7];
+  const naar = SES_DAGNAVN[kode] + ' ' + sesFmt(md) + ' ' + d.getFullYear();
+  const start = (o && o.start) || e.start, slutt = (o && o.slutt) || e.slutt;
+  if (!start || !slutt || md < start || md > slutt) {
+    return { klasse: '', tekst: 'Utenfor sesongen ' + naar + ' — kartet viser ingen dagsstatus.' };
+  }
+  const treff = sesUkedager(z).filter(r => (r.dager || []).includes(kode));
+  const r = treff.find(x => x.grad === 'stengt') || treff.find(x => x.grad === 'delvis');
+  if (!r) return { klasse: 'apen', tekst: '✅ Åpen ' + naar };
+  return { klasse: r.grad, tekst: (r.grad === 'stengt' ? '🚫 Stengt ' : '⚠️ Delvis stengt ') + naar
+    + (r.tekst ? ' — ' + r.tekst : '') };
+}
+
 function sesTegnPreview() {
   if (!sesHarDash(sesElv)) return;
   const e = sesData.elver[sesElv];
   const z = document.getElementById('sesPvSone').value;
-  const avvik = e.soner[z] !== undefined;
+  const o = e.soner[z];
+  const regler = sesUkedager(z);
   const tekst = sesVisning(z);
   document.getElementById('sesPvTitle').textContent = (SES_NAVN[sesElv] || sesElv) + ' \u00b7 ' + z;
+
+  const st = sesDagsstatus(z);
+  const sb = document.getElementById('sesPvStatus');
+  sb.className = 'ses-pv-status' + (st.klasse ? ' ' + st.klasse : '');
+  sb.textContent = st.tekst;
+
   const row = document.getElementById('sesPvRow');
-  if (!tekst) {
-    row.style.display = 'none';
-    document.getElementById('sesPvNote').innerHTML =
-      'Tomt \u2014 <b>hele Sesong-raden skjules</b> i dashbordet.';
-  } else {
-    row.style.display = '';
-    row.className = 'ses-zi' + (avvik ? ' avvik' : '');
-    document.getElementById('sesPvVal').textContent = tekst;
-    document.getElementById('sesPvNote').innerHTML = avvik
-      ? ('Sonen har <b>eget avvik</b>' + (e.soner[z].start ? ' p\u00e5 datoer' : ', men arver elvas datoer') + '.')
-      : 'Arvet fra elvas sesong.';
-  }
+  row.style.display = tekst ? '' : 'none';
+  row.className = 'ses-zi' + (o ? ' avvik' : '');
+  document.getElementById('sesPvVal').textContent = tekst;
+
+  const note = [];
+  if (!tekst) note.push('Tomt \u2014 hele Sesong-raden skjules i elvekartet.');
+  if (o && o.stengt) note.push('Sonen er stengt hele sesongen.');
+  else if (o) note.push('Sonen har eget avvik' + (o.start ? ' p\u00e5 datoer.' : ', men bruker elvas datoer.'));
+  else note.push('Datoer og tillegg er arvet fra elva.');
+  if (!(o && o.stengt)) regler.forEach(r => note.push(sesRegelTekst(r) + '.'));
+  document.getElementById('sesPvNote').textContent = note.join(' ');
 }
 
 function sesTegnKart() {
@@ -3334,8 +3440,103 @@ function sesTegnKart() {
 }
 
 function sesToggleArv() {
+  const stengt = document.getElementById('sesAddStengt').checked;
+  document.getElementById('sesAddArvLbl').style.setProperty('display', stengt ? 'none' : 'flex', 'important');
   document.getElementById('sesAddDates').style.display =
-    document.getElementById('sesAddArv').checked ? 'none' : '';
+    (stengt || document.getElementById('sesAddArv').checked) ? 'none' : '';
+  document.getElementById('sesAddUkedager').style.display = stengt ? 'none' : '';
+  document.getElementById('sesAddTilleggLbl').textContent =
+    stengt ? 'Begrunnelse (tomt felt gir «Ikke åpen for ordinært fiske.»)' : 'Tillegg etter datoene';
+}
+
+// Elvas tillegg, f.eks. «(2026)», passer ikke som begrunnelse for en stengt sone.
+function sesOnStengt() {
+  const inp = document.getElementById('sesAddTillegg');
+  const elvas = sesData.elver[sesElv].tillegg || '';
+  if (document.getElementById('sesAddStengt').checked) {
+    if (inp.value.trim() === elvas.trim()) inp.value = '';
+  } else if (!inp.value.trim()) {
+    inp.value = elvas;
+  }
+  sesToggleArv();
+}
+
+function sesNyRegel() {
+  sesRegler.push({ dager: [], grad: 'stengt', tekst: '' });
+  sesTegnRegler();
+}
+
+function sesTegnRegler() {
+  const boks = document.getElementById('sesRegler');
+  boks.innerHTML = '';
+  sesRegler.forEach((r, i) => {
+    const el = document.createElement('div');
+    el.className = 'ses-regel';
+    const dager = document.createElement('div');
+    dager.className = 'ses-dager';
+    SES_DAG.forEach(d => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = SES_DAGNAVN[d].slice(0, 3);
+      b.title = SES_DAGNAVN[d];
+      const vis = () => {
+        b.className = r.dager.includes(d) ? 'paa' : '';
+        b.setAttribute('aria-pressed', r.dager.includes(d));
+      };
+      b.onclick = () => {
+        r.dager = SES_DAG.filter(x => x === d ? !r.dager.includes(d) : r.dager.includes(x));
+        vis();
+      };
+      vis();
+      dager.appendChild(b);
+    });
+    const rad = document.createElement('div');
+    rad.className = 'ses-regel-rad';
+    const grad = document.createElement('select');
+    grad.add(new Option('Stengt', 'stengt'));
+    grad.add(new Option('Delvis stengt', 'delvis'));
+    grad.value = r.grad;
+    grad.onchange = () => { r.grad = grad.value; };
+    const tekst = document.createElement('input');
+    tekst.type = 'text';
+    tekst.placeholder = 'Forklaring, f.eks. Grunneierdag – landfiske stengt.';
+    tekst.value = r.tekst || '';
+    tekst.oninput = () => { r.tekst = tekst.value; };
+    const slett = document.createElement('button');
+    slett.type = 'button';
+    slett.textContent = '✕';
+    slett.title = 'Fjern disse ukedagene';
+    slett.onclick = () => { sesRegler.splice(i, 1); sesTegnRegler(); };
+    rad.append(grad, tekst, slett);
+    el.append(dager, rad);
+    boks.appendChild(el);
+  });
+}
+
+// Returnerer feilmelding, eller tom streng når reglene er gyldige.
+function sesRegelFeil(regler) {
+  const sett = new Set();
+  for (const r of regler) {
+    if (!Array.isArray(r.dager) || !r.dager.length) return 'velg minst én ukedag';
+    if (r.grad !== 'stengt' && r.grad !== 'delvis') return 'ugyldig grad';
+    for (const d of r.dager) {
+      if (SES_DAG.indexOf(d) < 0) return 'ukjent ukedag ' + d;
+      if (sett.has(d)) return SES_DAGNAVN[d] + ' er valgt flere ganger';
+      sett.add(d);
+    }
+  }
+  return '';
+}
+
+function sesFjernAvvik(z) {
+  if (!confirm('Fjerne alle avvik for ' + z + '?\n\n' + sesAvvikTekst(z)
+    + '\n\nSonen følger da elvas sesong og vises som åpen i sesongen.')) return;
+  const e = sesData.elver[sesElv];
+  delete e.soner[z];
+  if (e.ukedager) delete e.ukedager[z];
+  sesLukkAdd();
+  sesTegn(false);
+  sesStatus('Avvik fjernet for ' + z + '. Trykk «Lagre til GitHub» for å ta det i bruk.', false);
 }
 
 function sesApneAdd(valgt) {
@@ -3343,27 +3544,30 @@ function sesApneAdd(valgt) {
   const soner = (SONER && SONER[sesElv]) || [];
   const sel = document.getElementById('sesAddZone');
   sel.innerHTML = '';
-  soner.forEach(z => { if (e.soner[z] === undefined || z === valgt) sel.add(new Option(z, z)); });
+  if (valgt) sel.add(new Option(valgt, valgt));
+  else soner.forEach(z => { if (!sesHarAvvik(z)) sel.add(new Option(z, z)); });
   if (sel.options.length === 0) {
     sesStatus('Alle soner har allerede avvik.', true);
     return;
   }
-  if (valgt) {
-    sel.value = valgt;
-    const o = e.soner[valgt];
-    document.getElementById('sesAddArv').checked = !o.start;
-    sesSettDato('sesAddStartD','sesAddStartM', o.start || e.start);
-    sesSettDato('sesAddSluttD','sesAddSluttM', o.slutt || e.slutt);
-    document.getElementById('sesAddTillegg').value = o.tillegg || '';
-  } else {
-    document.getElementById('sesAddArv').checked = false;
-    sesSettDato('sesAddStartD','sesAddStartM', e.start);
-    sesSettDato('sesAddSluttD','sesAddSluttM', e.slutt);
-    document.getElementById('sesAddTillegg').value = '';
-  }
+  sel.disabled = !!valgt;
+  sesRedigerer = valgt || null;
+  const o = valgt ? e.soner[valgt] : undefined;
+  document.getElementById('sesAddStengt').checked = !!(o && o.stengt);
+  document.getElementById('sesAddArv').checked = !(o && o.start);
+  sesSettDato('sesAddStartD','sesAddStartM', (o && o.start) || e.start);
+  sesSettDato('sesAddSluttD','sesAddSluttM', (o && o.slutt) || e.slutt);
+  document.getElementById('sesAddTillegg').value = (o ? o.tillegg : e.tillegg) || '';
+  sesRegler = valgt ? JSON.parse(JSON.stringify(sesUkedager(valgt))) : [];
+  sesTegnRegler();
   sesToggleArv();
   document.getElementById('sesAddBox').style.display = '';
   document.getElementById('sesBtnAdd').disabled = true;
+  if (valgt) {
+    document.getElementById('sesPvSone').value = valgt;
+    sesTegnPreview();
+  }
+  document.getElementById('sesAddBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   sesStatus('', false);
 }
 
@@ -3373,18 +3577,44 @@ function sesLukkAdd() {
 }
 
 function sesLagreAvvik() {
+  const e = sesData.elver[sesElv];
+  const z = sesRedigerer || document.getElementById('sesAddZone').value;
+  const stengt = document.getElementById('sesAddStengt').checked;
   const arv = document.getElementById('sesAddArv').checked;
-  const soner = sesData.elver[sesElv].soner;
-  const z = document.getElementById('sesAddZone').value;
-  // Behold felt skjemaet ikke redigerer (f.eks. stengt: true på Otra 5B Øst),
-  // og overskriv bare datoene og tillegget.
-  soner[z] = Object.assign({}, soner[z], {
-    start: arv ? null : sesLesDato('sesAddStartD','sesAddStartM'),
-    slutt: arv ? null : sesLesDato('sesAddSluttD','sesAddSluttM'),
-    tillegg: document.getElementById('sesAddTillegg').value
-  });
+  const tillegg = document.getElementById('sesAddTillegg').value.trim();
+  const regler = sesRegler.map(r => Object.assign({}, r, { tekst: (r.tekst || '').trim() }));
+
+  const feil = sesRegelFeil(regler);
+  if (feil) { sesStatus(z + ': ' + feil + '.', true); return; }
+
+  // Post under soner bare når noe der faktisk avviker (se kommentaren over sesUkedager).
+  const egenPost = stengt || !arv || tillegg !== (e.tillegg || '').trim();
+  if (!egenPost && !regler.length) {
+    sesStatus(z + ' er lik elva: velg egne datoer, tillegg, stengt eller ukedager.', true);
+    return;
+  }
+  if (egenPost) {
+    const o = Object.assign({}, e.soner[z], {   // behold eventuelle ukjente felt
+      start: arv ? null : sesLesDato('sesAddStartD','sesAddStartM'),
+      slutt: arv ? null : sesLesDato('sesAddSluttD','sesAddSluttM'),
+      tillegg: tillegg
+    });
+    if (stengt) o.stengt = true; else delete o.stengt;
+    e.soner[z] = o;
+  } else {
+    delete e.soner[z];
+  }
+  if (regler.length) {
+    if (!e.ukedager) e.ukedager = {};
+    e.ukedager[z] = regler;
+  } else if (e.ukedager) {
+    delete e.ukedager[z];
+  }
   sesLukkAdd();
   sesTegn(false);
+  document.getElementById('sesPvSone').value = z;
+  sesTegnPreview();
+  sesStatus(z + ' er oppdatert her. Trykk «Lagre til GitHub» for å ta det i bruk.', false);
 }
 
 function sesValider() {
@@ -3407,6 +3637,10 @@ function sesValider() {
         feil.push(navn + ' / ' + z + ': b\u00e5de start og slutt m\u00e5 settes, eller ingen av dem');
       }
     });
+    Object.keys(e.ukedager || {}).forEach(z => {
+      const f = sesRegelFeil(e.ukedager[z]);
+      if (f) feil.push(navn + ' / ' + z + ': ' + f);
+    });
   });
   return feil;
 }
@@ -3414,6 +3648,10 @@ function sesValider() {
 async function sesLagre() {
   if (!getToken()) { sesStatus('Lagre token f\u00f8rst.', true); return; }
   if (!sesData || !sesSha) { sesStatus('Last sesong f\u00f8rst.', true); return; }
+  if (document.getElementById('sesAddBox').style.display !== 'none') {
+    sesStatus('Fullfør sonen du redigerer først: «Lagre sone» eller «Avbryt».', true);
+    return;
+  }
   const feil = sesValider();
   if (feil.length) { sesStatus('Ikke lagret \u2014 ' + feil.join(' \u00b7 '), true); return; }
 

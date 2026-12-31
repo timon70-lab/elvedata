@@ -71,6 +71,9 @@ av elvenivå-scoren i Audna, Lygna og Tovdalselva (satt til 8 der).
       "soner": {
         "Sone 5B Rød": { "start": "07-01", "slutt": "08-17", "tillegg": "..." },
         "Sone 5B Øst": { "start": null, "slutt": null, "tillegg": "—", "stengt": true }
+      },
+      "ukedager": {
+        "Sone 2": [{ "dager": ["man"], "grad": "stengt", "tekst": "Grunneierdag – …" }]
       }
     }
   }
@@ -78,7 +81,9 @@ av elvenivå-scoren i Audna, Lygna og Tovdalselva (satt til 8 der).
 ```
 
 Datoer er `MM-DD`. `soner` lister kun soner som avviker; `null` betyr arv fra elva, og
-`stengt: true` markerer en stengt sone. Fila har også oppføringer for kartelver uten dashboard
+`stengt: true` markerer en stengt sone. `ukedager` er faste stengte dager per sone (`grad` er
+`stengt` eller `delvis`). En sone som bare har ukedager, skal ikke ha post under `soner`, for da
+arves ikke elvas tillegg. Alt redigeres i admin under Soneavvik. Fila har også oppføringer for kartelver uten dashboard
 (Storelva, Nidelva, Kvina m.fl.) — for dem brukes bare `start`/`slutt` på oversiktskartet.
 
 `sparkline` styrer skaleringen av vannføringsgrafen i banneret — `normal` er referansenivå,
