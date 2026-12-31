@@ -3266,6 +3266,8 @@ function sesTegn(sync) {
 const SES_DAG = ['man','tir','ons','tor','fre','lor','son'];
 const SES_DAGNAVN = { man:'mandag', tir:'tirsdag', ons:'onsdag', tor:'torsdag',
                       fre:'fredag', lor:'lørdag', son:'søndag' };
+// Elvekart som viser «Ikke åpnet ennå» når sonen åpner senere enn elva (soneStatus).
+const SES_VISER_IKKE_APNET = ['otra'];
 let sesRegler = [];        // reglene i skjemaet, kopi til «Lagre sone» trykkes
 let sesRedigerer = null;   // sonen som endres, null ved ny
 
@@ -3366,6 +3368,9 @@ function sesDagsstatus(z) {
   const kode = SES_DAG[(d.getDay() + 6) % 7];
   const naar = SES_DAGNAVN[kode] + ' ' + sesFmt(md) + ' ' + d.getFullYear();
   const start = (o && o.start) || e.start, slutt = (o && o.slutt) || e.slutt;
+  if (SES_VISER_IKKE_APNET.includes(sesElv) && start && e.start && md >= e.start && md < start) {
+    return { klasse: 'stengt', tekst: '🚫 Ikke åpnet ennå ' + naar + ' — åpner ' + sesFmt(start) };
+  }
   if (!start || !slutt || md < start || md > slutt) {
     return { klasse: '', tekst: 'Utenfor sesongen ' + naar + ' — kartet viser ingen dagsstatus.' };
   }

@@ -26,6 +26,9 @@ Admin har seksjonene Nyheter, Media, Sesong, Tilbakemeldinger, Feltpunkter, Scor
 Nøkler og tilgang.
 
 ## Kjent teknisk gjeld
+- «Ikke åpnet ennå» (sone som åpner senere enn elva), raden «Stengte dager» og sesonglinja i
+  banneret fra `sesong.json` finnes kun i Otra (v1.107). Ved utrulling: legg elva inn i
+  `SES_VISER_IKKE_APNET` i `admin/index.html`, så forhåndsvisningen stemmer.
 - Desinfeksjonsposter finnes kun i Otra. Koden (`fetchDesinf`, `nearestPost`, «Nærmeste
   desinfeksjonspost»-knappen, `desinfZoneHtml`) er med i alle seks kart etter kartoppgraderingen;
   det som mangler, er postene for de fem andre elvene i `data/desinfisering.json`.
