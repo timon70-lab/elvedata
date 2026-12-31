@@ -18,6 +18,18 @@
       "tillegg": "",
       "soner": {
         "Sone4": { "start": null, "slutt": null, "tillegg": "(stengt kl. 23–04)" }
+      },
+      "ukedager": {
+        "Sone1": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }],
+        "Sone2": [{ "dager": ["ons"], "grad": "stengt", "tekst": "Stengt, unntatt sone 2d." }],
+        "Sone3": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }],
+        "Sone4": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }],
+        "Sone 5A": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }],
+        "Sone 5B": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }],
+        "Sone5": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }],
+        "Sone6": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }],
+        "Sone7": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }],
+        "Sone8": [{ "dager": ["ons"], "grad": "stengt", "tekst": "" }]
       }
     },
     "lygna": {

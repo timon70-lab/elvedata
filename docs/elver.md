@@ -102,7 +102,8 @@ Strædethylen — alle nord for Sone 3. Alle andre soner slutter 31. august.
 
 Soneavvik i `sesong.json`:
 
-- **Audna:** Sone 4 er stengt kl. 23–04.
+- **Audna:** Sone 4 er stengt kl. 23–04. Alle soner er stengt på onsdager (bekreftet av Per Lasse
+  2026-12-31, ligger under `ukedager`), unntatt sone 2d.
 - **Otra:** Sone 5B Rød åpner 1. juli. Sone 5B Øst er stengt. Grunneierdagene ligger under
   `ukedager`. Alt redigeres i admin, og kartet har ingen fast tekst om dette.
 

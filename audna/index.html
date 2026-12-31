@@ -641,70 +641,70 @@ const ZONE_INFO = {
     desc: 'Nederste sone fra sjøen og opp. Stor del brakkvannssone, best egnet for båtfiske etter sjøørret og laks ved innsiget. Tilgjengelig fra Vigeland og ned mot Sniksfjorden.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager. Ungdom under 18 år fisker gratis.'
+    merknader: 'Ungdom under 18 år fisker gratis.'
   },
   'Sone2': {
     name: 'Sone 2 – Gaupefossen',
     desc: 'Regnes av mange som den beste sonen i Audna. Gaupefossen gir gode fiskeforhold med varierte strømdrag. Sone 2 er delt i 2a, 2c og 2d. Vannstandsmåler Gaupefossen er referansepunktet for hele elva.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager (unntatt sone 2d). Begrenset antall fiskeplasser.'
+    merknader: 'Begrenset antall fiskeplasser.'
   },
   'Sone3': {
     name: 'Sone 3 – Haga',
     desc: 'Rolige og stilleflytende partier mellom Gaupefossen og Melhusfossen. God flueelv med fine høler. Tilgjengelig for alle, men fisket kan være følsomt for lav vannstand.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager. Koster ikke for ungdom under 18 år.'
+    merknader: 'Koster ikke for ungdom under 18 år.'
   },
   'Sone4': {
     name: 'Sone 4 – Melhusfossen',
     desc: 'Den mest kjente og prestisjetunge plassen i Audna. Melhusfossen er betraktet som den beste fiskeplassen av mange lokale. Privat grunneierfiske fra én side, kortsalg på den andre.',
     redskap: 'Flue, mark (sirkelkrok påbudt). Slukforbud øverst, sluk tillatt nederst.',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Sirkelkrok påbudt siden 2017. Desinfeksjonsstasjon på stedet. Stengt onsdager.'
+    merknader: 'Sirkelkrok påbudt siden 2017. Desinfeksjonsstasjon på stedet.'
   },
   'Sone 5A': {
     name: 'Sone 5A – Nedre del',
     desc: 'Nedre del av den lange sone 5-strekningen. Rolige partier med stilleflytende elv og gode høler. Godt egnet for fluefiske. Lavt fiskepress sammenlignet med sone 2 og 4.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager.'
+    merknader: ''
   },
   'Sone 5B': {
     name: 'Sone 5B – Øvre del',
     desc: 'Øvre del av sone 5. Lang og fin strekning med varierende karakter. Fisket er noe mer følsomt for lav vannstand enn de nedre sonene, men byr på gode muligheter i normal til høy vannføring.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager.'
+    merknader: ''
   },
   'Sone5': {
     name: 'Sone 5 – Midt-Audna',
     desc: 'Lang strekning med stilleflytende partier og spredte stryk. Lite fiskepress. Krever noe høyere vannstand for optimalt fiske, men god elv for den som vil ha ro.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager.'
+    merknader: ''
   },
   'Sone6': {
     name: 'Sone 6 – Øvre Audna',
     desc: 'Øvre del av lakseførende strekning med varierte fiskemuligheter. God elv for fluefiskere. Augustlaksen kan gi fine fangster i god vannstand.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager.'
+    merknader: ''
   },
   'Sone7': {
     name: 'Sone 7 – Gislefoss',
     desc: 'Gislefoss er den mest kjente fiskeplassen i øvre Audna. Det ble tatt en laks på 13,2 kg her i 2009. God strøm og fine høler. Litt bedre strømdrag enn mange nedre soner.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager. Koster for ungdom under 18 år.'
+    merknader: 'Koster for ungdom under 18 år.'
   },
   'Sone8': {
     name: 'Sone 8 – Øvre strekning',
     desc: 'Øverste tilgjengelige sone, nær Ytre Øydnevann. Gjennomgående litt bedre strømdrag enn sone 5. Enda mindre fiskepress enn mellomsonene. Best i en god og våt sommer med augustlaks.',
     redskap: 'Flue, sluk, mark',
     kortUrl: 'https://www.scanatura.no/webshop?id=621',
-    merknader: 'Stengt onsdager. Fisket mer følsomt for lav vannstand.'
+    merknader: 'Fisket mer følsomt for lav vannstand.'
   }
 };
 
@@ -3073,7 +3073,7 @@ function showZoneInfo(zone, scrollTo = true) {
     <div class="zi-row"><span class="zi-label">Redskap</span><span class="zi-val">${info.redskap}</span></div>
     ${sesongRad(zone)}
     ${stengteDagerRad(zone)}
-    <div class="zi-row"><span class="zi-label">Merknader</span><span class="zi-val">${info.merknader}</span></div>
+    ${info.merknader ? '<div class="zi-row"><span class="zi-label">Merknader</span><span class="zi-val">' + info.merknader + '</span></div>' : ''}
     ${desinfZoneHtml(zone)}
     ${kortsalgRad()}
     ${veibeskrivelseHtml(zone)}
@@ -4031,7 +4031,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.186</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.187</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
