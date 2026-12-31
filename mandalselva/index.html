@@ -546,6 +546,7 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
     <div class="quota-item"><strong>Døgn:</strong> 1 laks</div>
     <div class="quota-item"><strong>Sesong:</strong> 5 laks (maks 1 ≤ 90 cm)</div>
     <div class="quota-item"><strong>Gjenutsett:</strong> all laks over 65 cm må settes ut igjen</div>
+    <div class="quota-item" id="sesongBanner" style="display:none"></div>
   </div>
 </div>
 
@@ -672,6 +673,7 @@ async function fetchSesong() {
   } catch (e) {
     SESONG = null;
   }
+  tegnSesongBanner();
   try { update(); } catch (e) { /* kartet er ikke klart ennå - update() kjøres uansett ved init */ }
   if (activeZone) showZoneInfo(activeZone, false);
 }
@@ -703,6 +705,44 @@ function sesongRad(zone) {
        + '<span class="zi-val">' + t + '</span></div>';
 }
 
+// Faste stengte ukedager fra admin. Vises hele året, i motsetning til dagsstatusen.
+function stengteDagerRad(zone) {
+  const o = SESONG && SESONG.soner && SESONG.soner[zone];
+  const regler = (SESONG && SESONG.ukedager && SESONG.ukedager[zone]) || [];
+  if (!regler.length || (o && o.stengt)) return '';
+  const linjer = regler.map(r => {
+    const d = (r.dager || []).map(k => UKEDAG_NAVN[UKEDAG_KODE.indexOf(k)]).filter(Boolean);
+    const navn = d.length > 1 ? d.slice(0, -1).join(', ') + ' og ' + d[d.length - 1] : (d[0] || '');
+    const delvis = r.grad === 'delvis';
+    return navn.charAt(0).toUpperCase() + navn.slice(1)
+      + (r.tekst ? (delvis ? ' (delvis)' : '') + ': ' + r.tekst : (delvis ? ': delvis stengt' : ': stengt'));
+  });
+  return '<div class="zi-row"><span class="zi-label">Stengte dager</span>'
+       + '<span class="zi-val">' + linjer.join('<br>') + '</span></div>';
+}
+
+// Sesonglinja i banneret: elvas datoer, og soner med egne datoer i parentes.
+// Skjult til sesong.json er lest, som Sesong-raden.
+function tegnSesongBanner() {
+  const el = document.getElementById('sesongBanner');
+  if (!el) return;
+  const start = SESONG && sesongFmt(SESONG.start), slutt = SESONG && sesongFmt(SESONG.slutt);
+  if (!start || !slutt) { el.style.display = 'none'; return; }
+  const grupper = {};   // 'fra 1. juli' -> [soner]
+  Object.keys(ZONE_INFO).forEach(z => {
+    const o = SESONG.soner && SESONG.soner[z];
+    if (!o || o.stengt) return;
+    const fra = o.start && o.start !== SESONG.start ? sesongFmt(o.start) : null;
+    const til = o.slutt && o.slutt !== SESONG.slutt ? sesongFmt(o.slutt) : null;
+    const tid = fra && til ? fra + ' – ' + til : (fra ? 'fra ' + fra : (til ? 'til ' + til : ''));
+    if (tid) (grupper[tid] = grupper[tid] || []).push(z.replace(/^Sone\s*(\d+[A-Z]?)$/, 'Sone $1').replace(/^Sone (?=\S+ )/, ''));
+  });
+  const egne = Object.keys(grupper).map(t =>
+    (grupper[t].length > 3 ? grupper[t].length + ' soner' : grupper[t].join(', ')) + ' ' + t);
+  el.innerHTML = '<strong>Sesong:</strong> ' + start + ' – ' + slutt + (egne.length ? ' (' + egne.join(', ') + ')' : '');
+  el.style.display = '';
+}
+
 /* ---------- Dagsstatus: «Kan jeg fiske her i dag?» ----------
    Leser data/sesong.json: soner[zone].stengt (sonen er stengt hele sesongen) og
    ukedager[zone] (grunneierdager o.l.). Ukedagsreglene gjelder bare i sesong;
@@ -713,7 +753,7 @@ const _testDato = (/[?&]dato=(\d{4}-\d{2}-\d{2})/.exec(location.search) || [])[1
 function iDag() { return _testDato ? new Date(_testDato + 'T12:00:00') : new Date(); }
 
 // Returnerer { kode, lukket, delvis, kort, tekst }.
-// kode: 'stengt' (hele sesongen) | 'stengt-idag' | 'delvis' | 'apen' | 'utenfor' | 'ukjent'
+// kode: 'stengt' (hele sesongen) | 'ikke-apnet' (elva er åpen, sonen åpner senere) | 'stengt-idag' | 'delvis' | 'apen' | 'utenfor' | 'ukjent'
 function soneStatus(zone) {
   const ingen = (kode) => ({ kode, lukket: false, delvis: false, kort: '', tekst: '' });
   if (!SESONG) return ingen('ukjent');
@@ -725,6 +765,10 @@ function soneStatus(zone) {
   const d = iDag();
   const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const start = (o && o.start) || SESONG.start, slutt = (o && o.slutt) || SESONG.slutt;
+  if (start && SESONG.start && md >= SESONG.start && md < start) {
+    const nar = 'åpner ' + sesongFmt(start);
+    return { kode: 'ikke-apnet', lukket: true, delvis: false, kort: 'Å' + nar.slice(1), tekst: nar };
+  }
   if (!start || !slutt || md < start || md > slutt) return ingen('utenfor');
   const regler = (SESONG.ukedager && SESONG.ukedager[zone]) || [];
   const kode = UKEDAG_KODE[d.getDay()], dag = UKEDAG_NAVN[d.getDay()];
@@ -740,6 +784,7 @@ function soneStatusHtml(zone) {
   const st = soneStatus(zone);
   const dag = st.dag ? ' (' + st.dag + ')' : '';
   if (st.kode === 'stengt')      return '<div class="zi-status stengt">🚫 <b>Stengt</b> — ' + st.tekst + '</div>';
+  if (st.kode === 'ikke-apnet')  return '<div class="zi-status stengt">🚫 <b>Ikke åpnet ennå</b> — ' + st.tekst + '</div>';
   if (st.kode === 'stengt-idag') return '<div class="zi-status stengt">🚫 <b>Stengt i dag</b>' + dag + (st.tekst ? ' — ' + st.tekst : '') + '</div>';
   if (st.kode === 'delvis')      return '<div class="zi-status delvis">⚠️ <b>Delvis stengt i dag</b>' + dag + (st.tekst ? ' — ' + st.tekst : '') + '</div>';
   if (st.kode === 'apen')        return '<div class="zi-status apen">✅ <b>Åpen i dag</b>' + dag + '</div>';
@@ -2619,7 +2664,7 @@ function updateMap(scores) {
     const isDimmed = activeZone !== null && !isSelected;
     const sc = scores ? (scores[zone]?.score || 0) : 0;
     const st = soneStatus(zone);
-    const lukket = st.lukket;   // stengt hele sesongen eller stengt i dag: grå og stiplet
+    const lukket = st.lukket;   // stengt hele sesongen, stengt i dag eller ikke åpnet ennå: grå og stiplet
     // Stengt har egen, mørkere gråtone: den må skille seg både fra den hvite kanten
     // under sonelinja og fra dimmede soner (#94a3b8).
     const col = lukket ? STENGT_FARGE : (isDimmed ? '#94a3b8' : (scores ? scoreColor(sc) : '#94a3b8'));
@@ -2650,7 +2695,7 @@ function updateMap(scores) {
     const l = mapLayers[zone]; if (!l) return;
     const scoreText = st.kode === 'stengt' ? '✕' : (scores ? String(sc) : '–');
     l.startMk.setIcon(makeStartIcon(scoreText, col, isSelected, isDimmed, lav,
-      st.kode === 'stengt-idag' ? 'stengt' : (st.delvis ? 'delvis' : null)));
+      (st.kode === 'stengt-idag' || st.kode === 'ikke-apnet') ? 'stengt' : (st.delvis ? 'delvis' : null)));
     // Valgt sone øverst, ellers høyest score øverst der markører overlapper.
     l.startMk.setZIndexOffset(isSelected ? 1000 : 10 + sc);
     l.startMk.setOpacity(1);
@@ -2885,6 +2930,7 @@ function showZoneInfo(zone, scrollTo = true) {
     <div class="zi-desc">${info.desc}</div>
     <div class="zi-row"><span class="zi-label">Redskap</span><span class="zi-val">${info.redskap}</span></div>
     ${sesongRad(zone)}
+    ${stengteDagerRad(zone)}
     <div class="zi-row"><span class="zi-label">Merknader</span><span class="zi-val">${info.merknader}</span></div>
     ${desinfZoneHtml(zone)}
     ${kortsalgRad()}
@@ -3707,7 +3753,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.089</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.090</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
