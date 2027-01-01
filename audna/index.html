@@ -42,6 +42,7 @@ h1 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spa
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
 .station-lbl { font-size: 0.6rem; color: #4a6fa5; margin-bottom: 3px; }
 .flow-status { font-size: 0.6rem; }
+.flow-status:not(:empty)::before { content: "· "; margin-left: 4px; }
 .quota-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; gap: 14px; flex-wrap: wrap; }
 .quota-item { font-size: 0.67rem; color: #94a3b8; line-height: 1.5; }
 .quota-item strong { color: #cbd5e1; }
@@ -368,9 +369,11 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
 .zi-tool-row { display:flex; width:100%; align-items:center; justify-content:space-between; line-height:1.3; }
 .zi-tool-name { font-size:0.68rem; color:#744210; }
 .zi-tool-stars { letter-spacing:1px; color:#d69e2e; font-size:0.75rem; text-shadow:0 1px 1.5px rgba(0,0,0,0.3); }
-.sparkline-row { display:flex; align-items:center; gap:8px; margin-top:4px; }
-.sparkline-wrap { flex:1; height:32px; }
-.sparkline-wrap svg { width:100%; height:32px; }
+#sparkSvg { display:block; width:100%; height:59px; margin-top:4px; touch-action:pan-y; }
+#sparkSvg text { font-size:11px; fill:#cbd5e0; }
+#sparkSvg .sp-svak { fill:#94a3b8; }
+#sparkSvg .sp-tall { font-weight:700; fill:#fff; }
+#sparkSvg .sp-merke { paint-order:stroke; stroke:#0f2d4a; stroke-width:3px; stroke-linejoin:round; }
 .trend-badge { font-size:1.2rem; line-height:1; flex-shrink:0; }
 .trend-label { font-size:0.6rem; color:#94a3b8; line-height:1.2; flex-shrink:0; }
 
@@ -540,12 +543,8 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
   <a class="back-link" href="../">&larr; Alle elver</a>
   <div class="rname" style="display:flex;align-items:center;gap:7px;"><svg class="brand-ikon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 25 C6 24, 8 22, 11 21 C13 20.5, 14 8, 16 8 C18 8, 19 20, 21.5 21.5 C24 23, 27 17, 30 15" fill="none" stroke="#5eb6d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="8" r="3.6" fill="none" stroke="#5eb6d9" stroke-width="1.3"/><circle cx="16" cy="8" r="2" fill="#9ae6b4"/></svg>Audna</div>
   <div class="flow-row"><span class="live-dot"></span><span class="flow-num" id="audnaFlow">…</span><span class="flow-unit">m³/s</span><span class="trend-badge" id="trendBadge" style="font-size:1.2rem;margin-left:6px;"></span><span class="trend-label" id="trendLabel" style="font-size:0.6rem;color:#94a3b8;margin-left:2px;align-self:center;"></span></div>
-  <div class="station-lbl">Gaupefossen · 23.8.0</div>
-  <div class="flow-status" id="audnaStatus"></div>
-  <div class="sparkline-row">
-    <div class="sparkline-wrap"><svg id="sparkSvg" viewBox="0 0 200 32" preserveAspectRatio="none"></svg></div>
-  </div>
-  <div style="font-size:0.55rem; color:#4a6741; text-align:right; margin-top:1px; opacity:0.7;">Vannføring siste 7 dager</div>
+  <div class="station-lbl">Gaupefossen · 23.8.0<span class="flow-status" id="audnaStatus"></span></div>
+  <svg id="sparkSvg" role="img" aria-label="Vannføring siste 7 døgn"></svg>
   <div class="quota-box">
     <div class="quota-item"><strong>Døgn:</strong> 1 laks</div>
     <div class="quota-item"><strong>Sesong:</strong> 3 laks ≥65 cm</div>
@@ -994,6 +993,7 @@ fetch('../data/config.json', { cache: 'no-cache' })
       };
       const sp = cfg && cfg.sparkline && (cfg.sparkline.audna || cfg.sparkline.default);
       if (sp && isFinite(sp.max) && isFinite(sp.normal)) SPARK_CFG = { max: sp.max, normal: sp.normal };
+      drawSparkline();   // config kan komme etter målingene
       try { update(); } catch (e) {}
     } else if (polyEndret || ikonEndret) {
       try { update(); } catch (e) {}
@@ -3909,7 +3909,8 @@ async function fetchNVE() {
     oppdaterFiskemelding();
 
     // Sparkline
-    drawSparkline(obs.map(o => o.value));
+    _sparkObs = obs;
+    drawSparkline();
     return;
   } catch(e) {
     document.getElementById('audnaFlow').textContent = '–';
@@ -3917,34 +3918,79 @@ async function fetchNVE() {
   }
 }
 
-function drawSparkline(values) {
-  const svg = document.getElementById('sparkSvg');
-  if (!svg || !values.length) return;
-  const W = 200, H = 32, pad = 2;
-  // 0-forankret y-akse med fast minimumstak (SPARK_CFG.max): lav uke ser lav ut,
-  // en flomuke løfter taket dynamisk. Skala-taket vises som tall på y-aksen,
-  // og median sesongvannføring (SPARK_CFG.normal) som stiplet referanselinje.
-  const min = 0;
-  const max = Math.max(SPARK_CFG.max, ...values);
-  const range = max || 1;
-  const pts = values.map((v, i) => {
-    const x = pad + (i / (values.length - 1)) * (W - pad * 2);
-    const y = H - pad - ((v - min) / range) * (H - pad * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  // Area fill
-  const areaPoints = `${pad},${H} ` + pts.join(' ') + ` ${W-pad},${H}`;
-  const yNorm = (H - pad - ((SPARK_CFG.normal - min) / range) * (H - pad * 2)).toFixed(1);
-  svg.innerHTML =
-    `<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0%" stop-color="#68d391" stop-opacity="0.4"/>` +
-    `<stop offset="100%" stop-color="#68d391" stop-opacity="0.05"/>` +
-    `</linearGradient></defs>` +
-    `<line x1="${pad}" y1="${yNorm}" x2="${W-pad}" y2="${yNorm}" stroke="#9ae6b4" stroke-opacity="0.45" stroke-width="0.8" stroke-dasharray="3,3"/>` +
-    `<polygon points="${areaPoints}" fill="url(#sg)"/>` +
-    `<polyline points="${pts.join(' ')}" fill="none" stroke="#68d391" stroke-width="1.5" stroke-linejoin="round"/>` +
-    `<text x="${pad+1}" y="7" font-size="6.5" fill="#9ae6b4" fill-opacity="0.65" font-family="inherit">${Math.round(max)}</text>`;
+// Vannføring siste 7 døgn. Tegnes i ekte piksler (ikke strukket viewBox), så teksten blir skarp.
+// 0-forankret y-akse med fast minimumstak (SPARK_CFG.max): lav uke ser lav ut, en flomuke løfter
+// taket. «maks» er høyeste målte verdi, aldri skalataket. SPARK_CFG.normal er den stiplede linja.
+let _sparkObs = [];
+const SPARK_TID = new Intl.DateTimeFormat('nb-NO', { timeZone:'Europe/Oslo', weekday:'short', hour:'2-digit', hourCycle:'h23' });
+function sparkTid(iso) {
+  const d = {};
+  SPARK_TID.formatToParts(new Date(iso)).forEach(p => { d[p.type] = p.value; });
+  return { dag: d.weekday.replace('.', ''), time: d.hour };
 }
+function drawSparkline() {
+  const svg = document.getElementById('sparkSvg');
+  const obs = _sparkObs;
+  if (!svg || obs.length < 2) return;
+  const W = svg.clientWidth || 315, H = 59;
+  const topp = 16, bunn = 45, hoyre = 42;      // plass til maks-tekst, ukedager og «normal»
+  const x1 = W - hoyre - 3;
+  const v = obs.map(o => o.value);
+  const ms = obs.map(o => new Date(o.time).getTime());
+  const tid = obs.map(o => sparkTid(o.time));
+  const n = v.length, t0 = ms[0], spenn = (ms[n - 1] - t0) || 1;
+  const tak = Math.max(SPARK_CFG.max, SPARK_CFG.normal, ...v) || 1;
+  const fmt = q => q < 100 ? q.toFixed(1) : String(Math.round(q));
+  const xs = ms.map(t => 3 + (t - t0) / spenn * (x1 - 3));
+  const ys = v.map(q => bunn - q / tak * (bunn - topp));
+  const pts = xs.map((x, i) => `${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+  // Tekst nær kantene forankres mot kanten, så den verken klippes eller dekker «normal»
+  const plass = (x, halv) => x < halv ? { a:'start', x:0 } : x > x1 - halv ? { a:'end', x:x1 + 3 } : { a:'middle', x };
+
+  // Døgnskiller og ukedager. Døgn med for lite plass (første/siste) får ikke navn.
+  let dager = '';
+  for (let i = 0; i < n;) {
+    let j = i;
+    while (j + 1 < n && tid[j + 1].dag === tid[i].dag) j++;
+    const slutt = j + 1 < n ? xs[j + 1] : xs[j];
+    if (i > 0) dager += `<line x1="${xs[i].toFixed(1)}" x2="${xs[i].toFixed(1)}" y1="${topp}" y2="${bunn}" stroke="#fff" stroke-opacity="0.09"/>`;
+    if (slutt - xs[i] >= 20) dager += `<text class="sp-svak" x="${((xs[i] + slutt) / 2).toFixed(1)}" y="${H - 2}" text-anchor="middle">${tid[i].dag}</text>`;
+    i = j + 1;
+  }
+
+  const iMax = v.indexOf(Math.max(...v));
+  const pm = plass(xs[iMax], 50);
+  const yN = bunn - SPARK_CFG.normal / tak * (bunn - topp);
+  const yT = Math.min(yN + 9, bunn + 1);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', `Vannføring siste 7 døgn: høyest ${fmt(v[iMax])}, lavest ${fmt(Math.min(...v))}, nå ${fmt(v[n - 1])} m³/s. Normalt i sesongen: ${SPARK_CFG.normal} m³/s.`);
+  svg.innerHTML = dager +
+    `<polygon points="3,${bunn} ${pts} ${xs[n - 1].toFixed(1)},${bunn}" fill="#68d391" fill-opacity="0.16"/>` +
+    `<line x1="3" x2="${x1}" y1="${yN.toFixed(1)}" y2="${yN.toFixed(1)}" stroke="#cbd5e0" stroke-opacity="0.7" stroke-dasharray="5,4"/>` +
+    `<text class="sp-svak" x="${x1 + 8}" y="${(yT - 11).toFixed(1)}">normal</text>` +
+    `<text x="${x1 + 8}" y="${yT.toFixed(1)}" font-weight="700">${SPARK_CFG.normal}</text>` +
+    `<polyline points="${pts}" fill="none" stroke="#68d391" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<circle cx="${xs[n - 1].toFixed(1)}" cy="${ys[n - 1].toFixed(1)}" r="3.5" fill="#68d391" stroke="#0f2d4a" stroke-width="1.5"/>` +
+    `<g id="sparkMaks"><circle cx="${xs[iMax].toFixed(1)}" cy="${ys[iMax].toFixed(1)}" r="2.8" fill="#fff"/>` +
+    `<text class="sp-merke" x="${pm.x.toFixed(1)}" y="${(ys[iMax] - 6).toFixed(1)}" text-anchor="${pm.a}">maks <tspan class="sp-tall">${fmt(v[iMax])}</tspan> m³/s</text></g>` +
+    `<g id="sparkLes"></g>`;
+
+  // Avlesning med mus eller finger: vises der makstallet står, som skjules imens
+  const maks = svg.querySelector('#sparkMaks'), les = svg.querySelector('#sparkLes');
+  svg.onpointerdown = svg.onpointermove = e => {
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) * W / (r.width || W);
+    let i = 0;
+    for (let k = 1; k < n; k++) if (Math.abs(xs[k] - px) < Math.abs(xs[i] - px)) i = k;
+    const p = plass(xs[i], 62), x = xs[i].toFixed(1);
+    maks.style.visibility = 'hidden';
+    les.innerHTML = `<line x1="${x}" x2="${x}" y1="${topp}" y2="${bunn}" stroke="#fff" stroke-opacity="0.5"/>` +
+      `<circle cx="${x}" cy="${ys[i].toFixed(1)}" r="3" fill="#fff"/>` +
+      `<text class="sp-merke" x="${p.x.toFixed(1)}" y="10" text-anchor="${p.a}">${tid[i].dag} kl. ${tid[i].time}: <tspan class="sp-tall">${fmt(v[i])}</tspan> m³/s</text>`;
+  };
+  svg.onpointerleave = svg.onpointercancel = () => { les.innerHTML = ''; maks.style.visibility = ''; };
+}
+window.addEventListener('resize', () => drawSparkline());
 
 // ── INIT ──────────────────────────────────────────────────────────────────
 initMap();
@@ -4031,7 +4077,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.187</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.188</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
