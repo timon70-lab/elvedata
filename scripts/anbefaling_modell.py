@@ -20,6 +20,9 @@ Metode
      elva samme maaned. 1,0 er en normal dag.
   3. Sonerate: laks per dogn i sonen ved den vannforingen i samme maaned.
   Steg 2 og 3 bruker samme glatting (1-2-1) og krymping som sonescoren.
+  4. Nivaa: formen (hva vannforingen gjor) kommer fra alle aar, men nivaaet fra
+     de to siste sesongene, fordi fangsten har falt. Prove paa 2019-2026: to aar
+     ga minst feil av 1, 2, 3, 5 og alle aar.
 
 Historikken regnes uten aaret som spilles av (ingen fasit i treningsdata).
 Kun laks. Fiskernavn leses aldri ut av loggene.
@@ -38,6 +41,7 @@ DAG = timedelta(days=1)
 AAR = range(2016, 2027)
 SPILL_AAR = range(2021, 2026)
 C_SONE, C_ELV = 15, 8
+NIVAA_AAR = 2
 VAATT_MM = 3          # samme grense som fiskemeldingen bruker for «Tort»
 
 ELVER = {
@@ -134,9 +138,21 @@ class Elv:
     def bin(self, q):
         return int(q // self.steg)
 
-    def tren(self, aar, mnd):
-        """Rater per vannforingstrinn for en maaned."""
+    def nivaa(self, soner, aar, mnd, normal):
+        """Laks per dogn i sonene de siste sesongene, krympet mot normalen for alle aar."""
+        n = s = 0
+        for y in aar:
+            for d in (date(y, mnd, 1) + i * DAG for i in range(31)):
+                aapne = [z for z in soner if aapen(self.key, z, d)]
+                if d.month == mnd and d not in self.hull and aapne:
+                    n += 1
+                    s += sum(self.F[d][z] for z in aapne)
+        return (s + C_SONE * normal) / (n + C_SONE)
+
+    def tren(self, aar, mnd, siste):
+        """Rater per vannforingstrinn for en maaned. siste = siste sesong nivaaet hentes fra."""
         aar = sorted(aar)
+        nye = range(siste - NIVAA_AAR + 1, siste + 1)
         dager = [d for y in aar for d in (date(y, mnd, 1) + i * DAG for i in range(31))
                  if d.month == mnd and d in self.Q and d not in self.hull]
         aapne = {d: [z for z in self.soner if aapen(self.key, z, d)] for d in dager}
@@ -155,7 +171,7 @@ class Elv:
 
         elv = [rate(dager, tot.get, C_ELV, t) for t in trinn]
         normal = elv[0][1]
-        ut = {'normal': round(normal, 3),
+        ut = {'normal': round(self.nivaa(self.soner, nye, mnd, normal), 3),
               'indeks': [round(r / normal, 3) if normal else 1 for r, _, _ in elv],
               'dager': [round(n, 1) for _, _, n in elv], 'soner': {}}
         for z in self.soner:
@@ -167,7 +183,8 @@ class Elv:
                 continue
             r = [rate(dd, lambda d: self.F[d][z], C_SONE, t) for t in trinn]
             if r[0][1] > 0:
-                ut['soner'][z] = {'normal': round(r[0][1], 3), 'rate': [round(x[0], 3) for x in r]}
+                f = self.nivaa([z], [y for y in nye if y >= min(ay)], mnd, r[0][1]) / r[0][1]
+                ut['soner'][z] = {'rate': [round(x[0] * f, 3) for x in r]}
         return ut
 
 
@@ -239,7 +256,7 @@ def main():
                         anslag[key, r[0]] = (r[1], a, r[3], r[4])
                         feil['vaatt' if r[3] >= VAATT_MM else 'tort'].append((a, r[5]))
             m['spenn'] = {s: spenn(v) for s, v in feil.items()}
-        m['mnd'] = {str(x): t for x in (6, 7, 8, 9) if (t := e.tren(AAR, x))}
+        m['mnd'] = {str(x): t for x in (6, 7, 8, 9) if (t := e.tren(AAR, x, AAR[-1]))}
         modell['elver'][key] = m
         alle = [x for v in feil.values() for x in v]
         print(f"{key:12} vannforing: snittfeil {np.mean([abs(a - b) for a, b in alle]):.2f} m3/s, "
@@ -249,7 +266,7 @@ def main():
     hist = {}
     for y in SPILL_AAR:
         for x in (6, 7, 8, 9):
-            T = {k: e.tren([a for a in AAR if a != y], x) for k, e in elver.items()}
+            T = {k: e.tren([a for a in AAR if a != y], x, y - 1) for k, e in elver.items()}
             for i in range(31):
                 d = date(y, x, 1) + i * DAG
                 if d.month != x:

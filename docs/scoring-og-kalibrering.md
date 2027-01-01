@@ -39,6 +39,8 @@ Hardt vunne funn — dyre å lære på nytt. Overført fra prosjektminnet 2026-0
   den treffer dårligere enn «uendret vannføring» for ett døgn fram.
 - Elv velges på indeks (fangst ved vannføringen / elvas normal samme måned), deretter sone. Å rangere alle
   soner på indeks ble støyete. Sonescoren 0–100 kan ikke sammenlignes mellom elver (egen P90 per elv).
+- Nivået på ventet laks kommer fra de to siste sesongene (`NIVAA_AAR`), formen fra alle år. Alle år likt ga
+  omtrent dobbelt så mye som Mandalselva Sone 3 har gitt i 2024–2026.
 - I Mandalselva og Otra sier indeksen lite (1,1 mot 0,9 ganger normalt), i de uregulerte mye (1,4 mot 0,7).
 - Formelen ligger to steder: `neste()` i skriptet og `nesteDogn()` på siden. Endres én, må begge endres.
 

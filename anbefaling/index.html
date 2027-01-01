@@ -21,20 +21,32 @@ a { color: #2b6cb0; }
 h1 { font-size: 1.35rem; line-height: 1.25; margin: 4px 0 2px; }
 .dato { color: #9ae6b4; font-weight: 600; }
 .valg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
-.valg button, .valg input { font: inherit; font-size: 0.85rem; border-radius: 8px; border: 1px solid #4a6fa5; background: transparent; color: #fff; padding: 6px 12px; min-height: 36px; cursor: pointer; color-scheme: dark; }
+.valg button, .valg select { font: inherit; font-size: 0.85rem; border-radius: 8px; border: 1px solid #4a6fa5; background: transparent; color: #fff; padding: 6px 12px; min-height: 36px; cursor: pointer; color-scheme: dark; }
 .valg button[aria-pressed="true"] { background: #5eb6d9; border-color: #5eb6d9; color: #0f2d4a; font-weight: 700; }
 .valg :focus-visible { outline: 2px solid #9ae6b4; outline-offset: 2px; }
-#dagvalg { display: flex; gap: 8px; }
-#dagvalg[hidden] { display: none; }
+#dagvalg { display: flex; gap: 8px; position: relative; }
+#dagvalg[hidden], #kalender[hidden] { display: none; }
+#dag { font-variant-numeric: tabular-nums; }
+#kalender { position: absolute; top: 44px; left: 0; z-index: 5; width: 296px; background: #0f2d4a; border: 1px solid #4a6fa5; border-radius: 12px; padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+.kalvalg { display: flex; gap: 8px; margin-bottom: 8px; }
+.kalvalg select { flex: 1; }
+.valg select option { color: #1a202c; background: #fff; }
+.kalgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 0.75rem; color: #cbd5e1; }
+.valg .kalgrid button { border-color: transparent; padding: 0; min-height: 38px; }
+.valg .kalgrid button:hover:enabled { background: #1f4a70; }
+.valg .kalgrid button[aria-pressed="true"] { background: #5eb6d9; color: #0f2d4a; }
+.valg .kalgrid button:disabled { opacity: 0.35; cursor: default; }
 
 .beskjed { background: #fffaf0; border: 1px solid #f6ad55; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.9rem; }
 .beskjed:empty { display: none; }
 
-.topp { display: grid; gap: 16px; margin-bottom: 20px; }
-@media (min-width: 700px) { .topp { grid-template-columns: 1fr 1fr; } }
 .kort { background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 16px 18px; }
+.topp { margin-bottom: 22px; border-left: 6px solid #38a169; }
 .topp h2 { font-size: 0.9rem; color: #4a5568; font-weight: 600; }
+.topp p { font-size: 0.95rem; }
+.fasit { margin-top: 8px; font-weight: 700; }
 .kort p { font-size: 0.87rem; color: #4a5568; }
+.kort .fasit { color: #1a202c; }
 .kort .svar { font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin: 2px 0 6px; color: #0f2d4a; }
 
 h2.seksjon { font-size: 1.05rem; margin: 0 0 10px; }
@@ -73,8 +85,9 @@ footer { text-align: center; font-size: 0.72rem; color: #5a6778; line-height: 1.
       <button type="button" id="knappTidligere" aria-pressed="false">Tidligere dag</button>
       <span id="dagvalg" hidden>
         <button type="button" id="forrige" aria-label="Forrige dag">‹</button>
-        <input type="date" id="dag" aria-label="Velg dag">
+        <button type="button" id="dag" aria-haspopup="dialog" aria-expanded="false">Velg dag</button>
         <button type="button" id="nesteDag" aria-label="Neste dag">›</button>
+        <span id="kalender" role="dialog" aria-label="Velg dag" hidden></span>
       </span>
     </div>
   </div>
@@ -85,14 +98,14 @@ footer { text-align: center; font-size: 0.72rem; color: #5a6778; line-height: 1.
     <ul>
       <li><strong>Vannføring:</strong> i Audna, Lygna, Sygna og Tovdalselva anslås neste dag fra vannføringen nå, utviklingen siste døgn, regnet som har falt og regnet som er varslet. Sammenhengen er målt på 2016–2025. Mandalselva og Otra er regulert, så der brukes dagens vannføring.</li>
       <li><strong>Forhold:</strong> hvor mye laks elva har gitt ved den vannføringen i samme måned, sammenlignet med en vanlig dag i elva.</li>
-      <li><strong>Sone:</strong> laks per døgn i sonen ved den vannføringen i samme måned, 2016–2026.</li>
+      <li><strong>Ventet laks:</strong> hvor mye sonen har gitt per døgn ved den vannføringen i samme måned. Alle fiskere i sonen teller med. Nivået er hentet fra de to siste sesongene, fordi fangsten har falt.</li>
     </ul>
     <p id="treff"></p>
-    <p>Tallene er historikk. Ingen vet hvor mye fisk som står i elva, og antall fiskere er ikke med. Store soner som Sone 3 i Mandalselva (13 km) får derfor høye tall uten at hver fisker får mer.</p>
+    <p>Tallene er historikk. Ingen vet hvor mye fisk som står i elva, og antall fiskere er ikke med. Store soner som Sone 3 i Mandalselva (13 km) får derfor høye tall uten at hver fisker får mer. Siden kjenner heller ikke til at fisket har vært stoppet, slik som sommeren 2024.</p>
   </details>
   <footer>
     Vannføring: NVE · Regnvarsel og nedbør: Meteorologisk institutt · Fangst: Inatur og elveeierlagene<br>
-    © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.6">· v0.001</span>
+    © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.6">· v0.002</span>
   </footer>
 </main>
 <script>
@@ -106,9 +119,10 @@ const soneNavn = z => z.replace(/^Sone(?=\d)/, 'Sone ');
 const mmdd = d => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const isoDag = d => d.getFullYear() + '-' + mmdd(d);
 const fraIso = s => new Date(s + 'T12:00:00');
-const langDato = d => d.toLocaleDateString('no-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const kortDato = iso => iso.split('-').reverse().join('/');
+const langDato = d => d.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-let MODELL = null, SESONG = null, HISTORIKK = null;
+let MODELL = null, SESONG = null, HISTORIKK = null, valgtDag = '2024-07-11';
 
 async function hent(fil, tekst) {
   const r = await fetch('../data/' + fil);
@@ -210,22 +224,18 @@ function elvKort(r) {
   return `<section class="kort"><div class="elvhode"><a href="../${r.elv}/">${r.navn}</a><span class="merke ${kl}">${tekst}</span></div>
     <p class="vf">${tall(r.naa)} → <b>${tall(r.anslag)} m³/s</b>${spenn}${maalt}</p>
     <p class="liten">${merknad.join(' ')}</p>
-    <table><thead><tr><th>Beste soner</th><th>Laks per døgn</th>${fasit ? '<th>Tatt</th>' : ''}</tr></thead><tbody>
+    <table><thead><tr><th>Beste soner</th><th>Ventet laks</th>${fasit ? '<th>Fasit</th>' : ''}</tr></thead><tbody>
     ${r.soner.map(s => `<tr><td>${soneNavn(s.navn)}</td><td>${tall(s.rate, 1)}</td>${fasit ? `<td>${s.tatt}</td>` : ''}</tr>`).join('')}
-    </tbody></table>${fasit ? `<p class="liten" style="margin-top:8px">Hele elva: ${r.tatt} laks denne dagen. Vanlig dag: ${tall(r.normal, 1)}.</p>` : ''}</section>`;
+    </tbody></table>${fasit ? `<p class="liten" style="margin-top:8px">Fasit for hele elva: ${r.tatt} laks. En vanlig dag: ${tall(r.normal, 1)}.</p>` : ''}</section>`;
 }
 
 function vis(rader) {
   rader.sort((a, b) => b.indeks - a.indeks);
-  const b = rader[0], alle = rader.flatMap(r => r.soner.map(s => ({ ...s, elv: r.navn }))).sort((x, y) => y.rate - x.rate);
-  const f = alle[0], ingen = b.indeks < 1.1;
-  const tatt = s => s.tatt === undefined ? '' : ` Det ble tatt ${s.tatt}.`;
-  el('innhold').innerHTML = `<div class="topp">
-    <section class="kort"><h2>Best forhold</h2><p class="svar">${ingen ? 'Ingen elv skiller seg ut' : `${b.navn}, ${soneNavn(b.soner[0].navn)}`}</p>
-      <p>${ingen ? `Nærmest er ${b.navn}, ${soneNavn(b.soner[0].navn)}.` : `Rundt ${tall(b.anslag)} m³/s har gitt ${tall(b.indeks, 1)} ganger så mye laks som en vanlig dag i ${b.navn}.`}${tatt(b.soner[0])}</p></section>
-    <section class="kort"><h2>Flest laks</h2><p class="svar">${f.elv}, ${soneNavn(f.navn)}</p>
-      <p>${tall(f.rate, 1)} laks per døgn i snitt ved slik vannføring.${tatt(f)} Deretter ${alle.slice(1, 3).map(s => `${s.elv} ${soneNavn(s.navn)} (${tall(s.rate, 1)})`).join(' og ')}.</p></section>
-  </div><h2 class="seksjon">Elvene, best forhold først</h2><div class="elver">${rader.map(elvKort).join('')}</div>`;
+  const b = rader[0], s = b.soner[0], ingen = b.indeks < 1.1, sted = `${b.navn}, ${soneNavn(s.navn)}`;
+  const fasit = s.tatt === undefined ? '' : `<p class="fasit">Ventet: ${tall(s.rate, 1)} laks i sonen. Fasit: ${s.tatt} laks.</p>`;
+  el('innhold').innerHTML = `<section class="kort topp"><h2>${ingen ? 'Ingen elv skiller seg ut' : 'Anbefaling'}</h2><p class="svar">${sted}</p>
+      <p>${ingen ? `Alle elvene ligger an til en vanlig dag eller dårligere. ${b.navn} er best av dem.` : `${b.navn} ventes å ligge rundt ${tall(b.anslag)} m³/s. Det har gitt ${tall(b.indeks, 1)} ganger så mye laks som en vanlig dag i elva.`}</p>${fasit}</section>
+    <h2 class="seksjon">Alle elvene, best forhold først</h2><div class="elver">${rader.map(elvKort).join('')}</div>`;
 }
 
 function knapper(tidligere) {
@@ -248,7 +258,7 @@ async function visMorgen() {
     const start = e => SESONG[e].start, forst = Object.keys(MODELL.elver).map(start).sort()[0];
     const navn = Object.keys(MODELL.elver).filter(e => start(e) === forst).map(e => MODELL.elver[e].navn);
     el('beskjed').textContent = `Ingen av elvene er åpne i morgen. Først ut er ${navn.join(', ').replace(/, ([^,]*)$/, ' og $1')} `
-      + `${Number(forst.slice(3))}. ${fraIso('2027-' + forst).toLocaleDateString('no-NO', { month: 'long' })}. Velg «Tidligere dag» for å se hvordan anbefalingen ville truffet.`;
+      + `${Number(forst.slice(3))}. ${fraIso('2027-' + forst).toLocaleDateString('nb-NO', { month: 'long' })}. Velg «Tidligere dag» for å se hvordan anbefalingen ville truffet.`;
     return;
   }
   let logg = '';
@@ -271,7 +281,11 @@ async function visTidligere(iso) {
   knapper(true);
   if (!HISTORIKK) HISTORIKK = await hent('anbefaling_historikk.json');
   const dager = Object.keys(HISTORIKK).sort();
-  el('dag').min = dager[0]; el('dag').max = dager[dager.length - 1]; el('dag').value = iso;
+  valgtDag = iso;
+  el('dag').textContent = kortDato(iso);
+  el('forrige').disabled = iso <= dager[0];
+  el('nesteDag').disabled = iso >= dager[dager.length - 1];
+  lukkKalender();
   el('dato').textContent = langDato(fraIso(iso));
   const rad = HISTORIKK[iso];
   el('beskjed').textContent = rad ? '' : 'Ingen data for denne dagen. Velg en dag i juni–september 2021–2025.';
@@ -285,14 +299,48 @@ async function visTidligere(iso) {
 }
 
 function bla(steg) {
-  const dager = Object.keys(HISTORIKK || {}).sort(), i = dager.indexOf(el('dag').value);
-  const ny = dager[i + steg];
-  if (i >= 0 && ny) visTidligere(ny);
+  const dager = Object.keys(HISTORIKK || {}).sort(), ny = dager[dager.indexOf(valgtDag) + steg];
+  if (ny) visTidligere(ny);
 }
 
+// ── Norsk kalender ────────────────────────────────────────────────────────
+// Nettleserens egen datovelger følger språket i nettleseren, derfor en egen.
+function lukkKalender() {
+  el('kalender').hidden = true;
+  el('dag').setAttribute('aria-expanded', 'false');
+}
+
+function tegnKalender(aar, mnd) {
+  const dager = Object.keys(HISTORIKK), unike = (a, b) => [...new Set(dager.map(d => d.slice(a, b)))].sort();
+  const valg = (verdier, valgt, navn) => verdier.map(v => `<option value="${v}"${v === valgt ? ' selected' : ''}>${navn(v)}</option>`).join('');
+  const antall = new Date(+aar, +mnd, 0).getDate(), tomme = (new Date(+aar, +mnd - 1, 1).getDay() + 6) % 7;
+  let g = ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'].map(d => `<span>${d}</span>`).join('') + '<span></span>'.repeat(tomme);
+  for (let i = 1; i <= antall; i++) {
+    const iso = `${aar}-${mnd}-${String(i).padStart(2, '0')}`;
+    g += `<button type="button" data-dag="${iso}" aria-label="${langDato(fraIso(iso))}" aria-pressed="${iso === valgtDag}"${HISTORIKK[iso] ? '' : ' disabled'}>${i}</button>`;
+  }
+  el('kalender').innerHTML = `<span class="kalvalg"><select id="kalMnd" aria-label="Måned">${valg(unike(5, 7), mnd, m => fraIso('2024-' + m + '-01').toLocaleDateString('nb-NO', { month: 'long' }))}</select>`
+    + `<select id="kalAar" aria-label="År">${valg(unike(0, 4), aar, a => a)}</select></span><span class="kalgrid">${g}</span>`;
+}
+
+el('dag').addEventListener('click', () => {
+  if (!HISTORIKK) return;
+  if (!el('kalender').hidden) return lukkKalender();
+  tegnKalender(valgtDag.slice(0, 4), valgtDag.slice(5, 7));
+  el('kalender').hidden = false;
+  el('dag').setAttribute('aria-expanded', 'true');
+});
+el('kalender').addEventListener('change', e => {
+  const id = e.target.id;
+  tegnKalender(el('kalAar').value, el('kalMnd').value);
+  el(id).focus();
+});
+el('kalender').addEventListener('click', e => { if (e.target.dataset.dag) { visTidligere(e.target.dataset.dag); el('dag').focus(); } });
+document.addEventListener('pointerdown', e => { if (!el('dagvalg').contains(e.target)) lukkKalender(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('kalender').hidden) { lukkKalender(); el('dag').focus(); } });
+
 el('knappMorgen').addEventListener('click', visMorgen);
-el('knappTidligere').addEventListener('click', () => visTidligere(el('dag').value || '2024-07-11'));
-el('dag').addEventListener('change', () => { if (el('dag').value) visTidligere(el('dag').value); });
+el('knappTidligere').addEventListener('click', () => visTidligere(valgtDag));
 el('forrige').addEventListener('click', () => bla(-1));
 el('nesteDag').addEventListener('click', () => bla(1));
 
