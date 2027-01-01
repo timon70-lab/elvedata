@@ -48,13 +48,16 @@ h1 { font-size: 1.35rem; line-height: 1.25; margin: 4px 0 2px; }
 .beskjed:empty { display: none; }
 
 .kort { background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 16px 18px; }
-.topp { margin-bottom: 22px; border-left: 6px solid #38a169; }
-.topp h2 { font-size: 0.9rem; color: #4a5568; font-weight: 600; }
-.topp p { font-size: 0.95rem; }
-.fasit { margin-top: 8px; font-weight: 700; }
+.topp { margin-bottom: 22px; }
+.topp h2 { font-size: 1.05rem; }
+.topp table { font-size: 0.95rem; }
+.topp td { padding: 7px 0; }
+.topp td + td { padding-left: 10px; }
+.nr { display: inline-block; width: 1.7em; color: #5a6778; font-variant-numeric: tabular-nums; }
+.elvnavn { white-space: nowrap; }
+.sone { color: #4a5568; margin-left: 0.5em; }
+@media (max-width: 699px) { .sone { display: block; margin-left: 1.7em; font-size: 0.85rem; } }
 .kort p { font-size: 0.87rem; color: #4a5568; }
-.kort .fasit { color: #1a202c; }
-.kort .svar { font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin: 2px 0 6px; color: #0f2d4a; }
 
 h2.seksjon { font-size: 1.05rem; margin: 0 0 10px; }
 .elver { display: grid; gap: 14px; margin-bottom: 20px; }
@@ -105,15 +108,15 @@ footer { text-align: center; font-size: 0.72rem; color: #5a6778; line-height: 1.
     <summary>Slik er dette regnet ut</summary>
     <ul>
       <li><strong>Vannføring:</strong> i Audna, Lygna, Sygna og Tovdalselva anslås neste dag fra vannføringen nå, utviklingen siste døgn, regnet som har falt og regnet som er varslet. Sammenhengen er målt på 2016–2025. Mandalselva og Otra er regulert, så der brukes dagens vannføring.</li>
-      <li><strong>Forhold:</strong> hvor mye laks elva har gitt ved den vannføringen i samme måned, sammenlignet med en vanlig dag i elva.</li>
-      <li><strong>Ventet laks:</strong> hvor mye sonen har gitt per døgn ved den vannføringen i samme måned. Alle fiskere i sonen teller med. Nivået er hentet fra de to siste sesongene, fordi fangsten har falt.</li>
+      <li><strong>Laks per døgn:</strong> hvor mye laks sonen har gitt per døgn i samme måned når elva har hatt omtrent denne vannføringen. Nivået er hentet fra de to siste sesongene, fordi fangsten har falt. For en tidligere dag brukes målt vannføring, og den sesongen selv er holdt utenfor.</li>
+      <li><strong>Bedre eller dårligere enn normalt:</strong> hele elva ved denne vannføringen, sammenlignet med en vanlig dag i samme måned.</li>
     </ul>
     <p id="treff"></p>
     <p>Tallene er historikk. Ingen vet hvor mye fisk som står i elva, og antall fiskere er ikke med. Store soner som Sone 3 i Mandalselva (13 km) får derfor høye tall uten at hver fisker får mer. Siden kjenner heller ikke til at fisket har vært stoppet, slik som sommeren 2024.</p>
   </details>
   <footer>
     Vannføring: NVE · Regnvarsel og nedbør: Meteorologisk institutt · Fangst: Inatur og elveeierlagene<br>
-    © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.6">· v0.003</span>
+    © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.6">· v0.004</span>
   </footer>
 </main>
 <script>
@@ -210,8 +213,8 @@ function vurderElv(elv, vf, dag) {
   const soner = Object.entries(t.soner).filter(([z]) => soneAapen(elv, z, dag))
     .map(([z, v]) => ({ navn: z, rate: v.rate[i] })).sort((a, b) => b.rate - a.rate);
   if (!soner.length) return null;
-  return { elv, navn: m.navn, regulert: m.regulert, naa: vf.naa, anslag: vf.anslag, spenn: vf.spenn, regn: vf.regn,
-    mangler: vf.mangler, alder: vf.alder, indeks: t.indeks[i], dager: t.dager[i], normal: t.normal, soner: soner.slice(0, 3) };
+  return { elv, navn: m.navn, regulert: m.regulert, naa: vf.naa, vf: vf.anslag, spenn: vf.spenn, regn: vf.regn,
+    mangler: vf.mangler, alder: vf.alder, indeks: t.indeks[i], dager: t.dager[i], soner: soner.slice(0, 10) };
 }
 
 function niva(i) {
@@ -220,21 +223,22 @@ function niva(i) {
 
 // ── Visning ───────────────────────────────────────────────────────────────
 function elvKort(r) {
-  const [kl, tekst] = niva(r.indeks), fasit = r.fasit !== undefined;
-  const maalt = fasit ? `, målt ${tall(r.fasit)}` : '';
-  const regn = r.regulert ? 'Regulert elv: regner med samme vannføring som i dag.'
-    : r.regn === null ? 'Regnvarsel mangler.' : `Regn: ${tall(r.regn, 0)} mm.`;
-  const merknad = [regn];
-  if (r.dager < 10) merknad.push(`Få dager å bygge på (${tall(r.dager, 0)}).`);
-  if (r.mangler) merknad.push('Noe data mangler, så anslaget er mer usikkert.');
-  if (r.alder > 6) merknad.push(`Siste måling er ${tall(r.alder, 0)} timer gammel.`);
-  const spenn = r.spenn ? ` <span class="liten">(trolig ${tall(r.anslag * r.spenn[0])}–${tall(r.anslag * r.spenn[1])})</span>` : '';
+  const [kl, tekst] = niva(r.indeks), merknad = [];
+  let vf;
+  if (r.tidligere) {
+    vf = `<b>${tall(r.vf)} m³/s</b> målt` + (r.anslaatt === null ? '' : ` <span class="liten">(anslått dagen før: ${tall(r.anslaatt)})</span>`);
+  } else {
+    vf = `${tall(r.naa)} → <b>${tall(r.vf)} m³/s</b> <span class="liten">(trolig ${tall(r.vf * r.spenn[0])}–${tall(r.vf * r.spenn[1])})</span>`;
+    merknad.push(r.regulert ? 'Regulert elv: regner med samme vannføring som i dag.' : r.regn === null ? 'Regnvarsel mangler.' : `Regn: ${tall(r.regn, 0)} mm.`);
+    if (r.mangler) merknad.push('Noe data mangler, så anslaget er mer usikkert.');
+    if (r.alder > 6) merknad.push(`Siste måling er ${tall(r.alder, 0)} timer gammel.`);
+  }
+  if (r.dager < 10) merknad.push(`Få dager med slik vannføring å bygge på (${tall(r.dager, 0)}).`);
   return `<section class="kort"><div class="elvhode"><a href="../${r.elv}/">${r.navn}</a><span class="merke ${kl}">${tekst}</span></div>
-    <p class="vf">${tall(r.naa)} → <b>${tall(r.anslag)} m³/s</b>${spenn}${maalt}</p>
-    <p class="liten">${merknad.join(' ')}</p>
-    <table><thead><tr><th>Beste soner</th><th>Ventet laks</th>${fasit ? '<th>Fasit</th>' : ''}</tr></thead><tbody>
-    ${r.soner.map(s => `<tr><td>${soneNavn(s.navn)}</td><td>${tall(s.rate, 1)}</td>${fasit ? `<td>${s.tatt}</td>` : ''}</tr>`).join('')}
-    </tbody></table>${fasit ? `<p class="liten" style="margin-top:8px">Fasit for hele elva: ${r.tatt} laks. En vanlig dag: ${tall(r.normal, 1)}.</p>` : ''}</section>`;
+    <p class="vf">${vf}</p>${merknad.length ? `<p class="liten">${merknad.join(' ')}</p>` : ''}
+    <table><thead><tr><th>Sone</th><th>Laks per døgn</th>${r.tidligere ? '<th>Tatt denne dagen</th>' : ''}</tr></thead><tbody>
+    ${r.soner.slice(0, 5).map(s => `<tr><td>${soneNavn(s.navn)}</td><td>${tall(s.rate, 1)}</td>${r.tidligere ? `<td>${s.tatt}</td>` : ''}</tr>`).join('')}
+    </tbody></table></section>`;
 }
 
 // Vannføringen i alle seks elvene, også de som er stengt den dagen.
@@ -244,26 +248,34 @@ function visVannforing(tittel, verdier) {
 }
 
 function vis(rader) {
-  rader.sort((a, b) => b.indeks - a.indeks);
-  const b = rader[0], s = b.soner[0], ingen = b.indeks < 1.1, sted = `${b.navn}, ${soneNavn(s.navn)}`;
-  const fasit = s.tatt === undefined ? '' : `<p class="fasit">Ventet: ${tall(s.rate, 1)} laks i sonen. Fasit: ${s.tatt} laks.</p>`;
-  el('innhold').innerHTML = `<section class="kort topp"><h2>${ingen ? 'Ingen elv skiller seg ut' : 'Anbefaling'}</h2><p class="svar">${sted}</p>
-      <p>${ingen ? `Alle elvene ligger an til en vanlig dag eller dårligere. ${b.navn} er best av dem.` : `${b.navn} ventes å ligge rundt ${tall(b.anslag)} m³/s. Det har gitt ${tall(b.indeks, 1)} ganger så mye laks som en vanlig dag i elva.`}</p>${fasit}</section>
-    <h2 class="seksjon">Alle elvene, best forhold først</h2><div class="elver">${rader.map(elvKort).join('')}</div>`;
+  const tidligere = rader[0].tidligere;
+  const topp = rader.flatMap(r => r.soner.map(s => ({ ...s, elv: r.navn, vf: r.vf }))).sort((a, b) => b.rate - a.rate).slice(0, 10);
+  rader.sort((a, b) => b.soner[0].rate - a.soner[0].rate);
+  el('innhold').innerHTML = `<section class="kort topp"><h2>Laks per døgn ved vannføringen ${tidligere ? 'denne dagen' : 'i morgen'}</h2>
+      <p>Hva sonene har gitt i ${el('dato').dataset.mnd} når elva har stått slik. Alle fiskere i sonen til sammen.</p>
+      <table><thead><tr><th>Sone</th><th>m³/s</th><th>Laks per døgn</th>${tidligere ? '<th>Tatt denne dagen</th>' : ''}</tr></thead><tbody>
+      ${topp.map((s, i) => `<tr><td><span class="elvnavn"><span class="nr">${i + 1}</span>${s.elv}</span><span class="sone">${soneNavn(s.navn)}</span></td><td>${tall(s.vf)}</td><td><b>${tall(s.rate, 1)}</b></td>${tidligere ? `<td>${s.tatt}</td>` : ''}</tr>`).join('')}
+      </tbody></table></section>
+    <h2 class="seksjon">Elv for elv</h2><div class="elver">${rader.map(elvKort).join('')}</div>`;
+}
+
+function settDato(d) {
+  el('dato').textContent = langDato(d);
+  el('dato').dataset.mnd = d.toLocaleDateString('nb-NO', { month: 'long' });
 }
 
 function knapper(tidligere) {
   el('knappMorgen').setAttribute('aria-pressed', String(!tidligere));
   el('knappTidligere').setAttribute('aria-pressed', String(tidligere));
   el('dagvalg').hidden = !tidligere;
-  el('tittel').textContent = tidligere ? 'Hva anbefalingen ville sagt' : 'Beste plass i morgen';
+  el('tittel').textContent = tidligere ? 'Beste plass denne dagen' : 'Beste plass i morgen';
 }
 
 async function visMorgen() {
   knapper(false);
   const naa = Date.now(), n = new Date(naa);
   const dag = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 12);
-  el('dato').textContent = langDato(dag);
+  settDato(dag);
   el('beskjed').textContent = '';
   el('innhold').innerHTML = '';
   el('vfboks').innerHTML = '';
@@ -273,7 +285,7 @@ async function visMorgen() {
     const start = e => SESONG[e].start, forst = Object.keys(MODELL.elver).map(start).sort()[0];
     const navn = Object.keys(MODELL.elver).filter(e => start(e) === forst).map(e => MODELL.elver[e].navn);
     el('beskjed').textContent = `Ingen av elvene er åpne i morgen. Først ut er ${navn.join(', ').replace(/, ([^,]*)$/, ' og $1')} `
-      + `${Number(forst.slice(3))}. ${fraIso('2027-' + forst).toLocaleDateString('nb-NO', { month: 'long' })}. Velg «Tidligere dag» for å se hvordan anbefalingen ville truffet.`;
+      + `${Number(forst.slice(3))}. ${fraIso('2027-' + forst).toLocaleDateString('nb-NO', { month: 'long' })}. Velg «Tidligere dag» for å se fangst per døgn for en dag i sesongen.`;
   }
   let logg = '';
   try { logg = await hent('logg/nedbor_vf_' + new Date(naa - 24 * TIME).getUTCFullYear() + '.csv', true); } catch (e) { /* anslaget merkes som usikrere */ }
@@ -309,15 +321,15 @@ async function visTidligere(iso) {
   el('forrige').disabled = iso <= dager[0];
   el('nesteDag').disabled = iso >= dager[dager.length - 1];
   lukkKalender();
-  el('dato').textContent = langDato(fraIso(iso));
+  settDato(fraIso(iso));
   const rad = HISTORIKK[iso];
   visVannforing('Målt vannføring denne dagen, m³/s', VF_MAALT[iso] || {});
   el('beskjed').textContent = rad ? '' : 'Ingen data for denne dagen. Velg en dag i juni–september 2021–2025.';
   el('innhold').innerHTML = '';
   if (!rad) return;
   const rader = Object.entries(rad).map(([e, v]) => ({
-    elv: e, navn: MODELL.elver[e].navn, regulert: MODELL.elver[e].regulert, naa: v[0], anslag: v[1], fasit: v[2], regn: v[3],
-    indeks: v[4], dager: v[5], tatt: v[6], normal: v[7], soner: v[8].slice(0, 3).map(s => ({ navn: s[0], rate: s[1], tatt: s[2] }))
+    tidligere: true, elv: e, navn: MODELL.elver[e].navn, vf: v[0], anslaatt: v[1], indeks: v[2], dager: v[3],
+    soner: v[6].map(s => ({ navn: s[0], rate: s[1], tatt: s[2] }))
   })).filter(r => r.soner.length);
   if (rader.length) vis(rader);
 }
@@ -374,7 +386,7 @@ el('nesteDag').addEventListener('click', () => bla(1));
     if (!m.elver || !s.elver) throw new Error('tomme data');
     MODELL = m; SESONG = s.elver;
     const u = m.treff.uregulert, r = m.treff.regulert, x = v => tall(v[0], 1);
-    el('treff').textContent = `Prøvd på 2021–2025: i de uregulerte elvene ga dager merket «bedre enn normalt» ${x(u.bra)} ganger så mye laks som en vanlig dag, `
+    el('treff').textContent = `Prøvd på 2021–2025 med anslått vannføring: i de uregulerte elvene ga dager merket «bedre enn normalt» ${x(u.bra)} ganger så mye laks som en vanlig dag, `
       + `og «dårligere enn normalt» ${x(u.daarlig)} ganger. I Mandalselva og Otra er forskjellen mindre (${x(r.bra)} mot ${x(r.daarlig)}).`;
     await visMorgen();
   } catch (e) {

@@ -37,7 +37,8 @@ Hardt vunne funn — dyre å lære på nytt. Overført fra prosjektminnet 2026-0
 - Vannføring neste døgn: uttrekk + utvikling siste døgn + regn × √vannføring. **Regnet som falt siste døgn
   må være med**, det halverte nesten feilen i Lygna. Fiskemeldingens `RESPONS_FAKTOR` kan ikke brukes til dette:
   den treffer dårligere enn «uendret vannføring» for ett døgn fram.
-- Elv velges på indeks (fangst ved vannføringen / elvas normal samme måned), deretter sone. Å rangere alle
+- Fra v0.004 rangeres sonene på laks per døgn ved vannføringen. Mandalselva Sone 3 ligger da øverst ca. 87 % av
+  dagene. Fram til v0.003: elv valgt på indeks (fangst ved vannføringen / elvas normal samme måned), deretter sone. Å rangere alle
   soner på indeks ble støyete. Sonescoren 0–100 kan ikke sammenlignes mellom elver (egen P90 per elv).
 - Nivået på ventet laks kommer fra de to siste sesongene (`NIVAA_AAR`), formen fra alle år. Alle år likt ga
   omtrent dobbelt så mye som Mandalselva Sone 3 har gitt i 2024–2026.

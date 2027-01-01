@@ -262,8 +262,16 @@ def main():
         print(f"{key:12} vannforing: snittfeil {np.mean([abs(a - b) for a, b in alle]):.2f} m3/s, "
               f"spenn {m['spenn']}")
 
-    # Avspilling: modellen for aar Y er bygd uten aar Y.
-    hist = {}
+    # Maalt vannforing i alle elvene, ogsaa de som var stengt. Raadata forst, ellers
+    # dognloggen (06-06 UTC, saa dagen ligger paa datoen etter).
+    logg = {k: les_logg(f'vannforing_dogn_{k}.csv') for k, e in elver.items() if not e.regulert}
+
+    def maalt(k, d):
+        return elver[k].Q.get(d, logg.get(k, {}).get(d + DAG))
+
+    # Avspilling: modellen for aar Y er bygd uten aar Y. Ratene er ved MAALT vannforing.
+    # Anslaget fra dagen for er med til sammenligning, og brukes i treffsikkerheten under.
+    hist, vf, proeve = {}, {}, []
     for y in SPILL_AAR:
         for x in (6, 7, 8, 9):
             T = {k: e.tren([a for a in AAR if a != y], x, y - 1) for k, e in elver.items()}
@@ -273,49 +281,36 @@ def main():
                     break
                 rad = {}
                 for k, e in elver.items():
-                    if not T[k] or d in e.hull or d not in e.Q or d - DAG not in e.Q:
+                    q = maalt(k, d)
+                    if not T[k] or d in e.hull or q is None or not any(aapen(k, z, d) for z in e.soner):
                         continue
-                    if not any(aapen(k, z, d) for z in e.soner):
-                        continue
-                    if e.regulert:
-                        naa = a = e.Q[d - DAG]
-                        mm = None
-                    elif (k, d) in anslag:
-                        naa, a, mm, _ = anslag[k, d]
-                    else:
-                        continue
-                    t = min(e.bin(a), len(T[k]['indeks']) - 1)
+                    a = e.Q.get(d - DAG) if e.regulert else anslag.get((k, d), (0, None))[1]
+                    siste = len(T[k]['indeks']) - 1
+                    t, tatt = min(e.bin(q), siste), sum(e.F[d].values())
+                    if a is not None:
+                        proeve.append((k, d, T[k]['indeks'][min(e.bin(a), siste)], tatt))
                     S = sorted(((v['rate'][t], z) for z, v in T[k]['soner'].items() if aapen(k, z, d)),
-                               reverse=True)[:5]
-                    rad[k] = [round(naa, 1), round(a, 1), round(e.Q[d], 1), mm, T[k]['indeks'][t],
-                              T[k]['dager'][t], sum(e.F[d].values()), T[k]['normal'],
+                               reverse=True)[:10]
+                    rad[k] = [round(q, 1), None if a is None else round(a, 1), T[k]['indeks'][t],
+                              T[k]['dager'][t], tatt, T[k]['normal'],
                               [[z, round(r, 2), e.F[d][z]] for r, z in S]]
                 if rad:
                     hist[d.isoformat()] = rad
+                    vf[d.isoformat()] = {k: round(maalt(k, d), 1) for k in elver if maalt(k, d) is not None}
 
-    # Treffsikkerhet, til visning paa siden. Hver elvedag teller likt: faktisk
-    # fangst delt paa elvas eget snitt samme maaned og aar.
+    # Treffsikkerhet med ANSLAATT vannforing, til visning paa siden. Hver elvedag teller
+    # likt: faktisk fangst delt paa elvas eget snitt samme maaned og aar.
     snitt = defaultdict(list)
-    for d, rad in hist.items():
-        for k, v in rad.items():
-            snitt[k, d[:7]].append(v[6])
+    for k, d, _, tatt in proeve:
+        snitt[k, d.year, d.month].append(tatt)
     treff = {}
     for navn, reg in (('uregulert', False), ('regulert', True)):
         for lab, lo, hi in (('daarlig', 0, .8), ('normal', .8, 1.1), ('bra', 1.1, 99)):
-            f = [v[6] / np.mean(snitt[k, d[:7]]) for d, rad in hist.items() for k, v in rad.items()
-                 if elver[k].regulert == reg and lo <= v[4] < hi and np.mean(snitt[k, d[:7]]) > .5]
+            f = [tatt / np.mean(snitt[k, d.year, d.month]) for k, d, ix, tatt in proeve
+                 if elver[k].regulert == reg and lo <= ix < hi and np.mean(snitt[k, d.year, d.month]) > .5]
             treff.setdefault(navn, {})[lab] = [round(float(np.mean(f)), 2) if f else None, len(f)]
     modell['treff'] = treff
-    print(json.dumps(treff))
-
-    # Maalt vannforing i alle elvene, ogsaa de som var stengt. Raadata forst, ellers
-    # dognloggen (06-06 UTC, saa dagen ligger paa datoen etter).
-    logg = {k: les_logg(f'vannforing_dogn_{k}.csv') for k, e in elver.items() if not e.regulert}
-    vf = {}
-    for iso in hist:
-        d = date.fromisoformat(iso)
-        q = {k: e.Q.get(d, logg.get(k, {}).get(d + DAG)) for k, e in elver.items()}
-        vf[iso] = {k: round(v, 1) for k, v in q.items() if v is not None}
+    print(json.dumps(treff), len(hist), 'dager i historikken')
 
     for navn, data in (('anbefaling_modell.json', modell),
                        ('anbefaling_historikk.json', {'dager': hist, 'vf': vf})):
