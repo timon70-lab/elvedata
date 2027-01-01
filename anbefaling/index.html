@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Beste plass i morgen (test) – Elvesona</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f4f8; color: #1a202c; min-height: 100vh; padding: 44px 16px 40px; line-height: 1.5; }
+.stripe { position: fixed; top: 0; left: 0; right: 0; z-index: 10; background: #dd6b20; color: #fff; text-align: center; font-size: 0.75rem; font-weight: 700; padding: 4px; }
+main { max-width: 980px; margin: 0 auto; }
+a { color: #2b6cb0; }
+
+.banner { background: #0f2d4a; color: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+.banner a { color: #7fd4f0; font-size: 0.8rem; text-decoration: none; }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 4px 0 2px; }
+.dato { color: #9ae6b4; font-weight: 600; }
+.valg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.valg button, .valg input { font: inherit; font-size: 0.85rem; border-radius: 8px; border: 1px solid #4a6fa5; background: transparent; color: #fff; padding: 6px 12px; min-height: 36px; cursor: pointer; color-scheme: dark; }
+.valg button[aria-pressed="true"] { background: #5eb6d9; border-color: #5eb6d9; color: #0f2d4a; font-weight: 700; }
+.valg :focus-visible { outline: 2px solid #9ae6b4; outline-offset: 2px; }
+#dagvalg { display: flex; gap: 8px; }
+#dagvalg[hidden] { display: none; }
+
+.beskjed { background: #fffaf0; border: 1px solid #f6ad55; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.9rem; }
+.beskjed:empty { display: none; }
+
+.topp { display: grid; gap: 16px; margin-bottom: 20px; }
+@media (min-width: 700px) { .topp { grid-template-columns: 1fr 1fr; } }
+.kort { background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 16px 18px; }
+.topp h2 { font-size: 0.9rem; color: #4a5568; font-weight: 600; }
+.kort p { font-size: 0.87rem; color: #4a5568; }
+.kort .svar { font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin: 2px 0 6px; color: #0f2d4a; }
+
+h2.seksjon { font-size: 1.05rem; margin: 0 0 10px; }
+.elver { display: grid; gap: 14px; margin-bottom: 20px; }
+@media (min-width: 700px) { .elver { grid-template-columns: 1fr 1fr; align-items: start; } }
+.elvhode { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.elvhode a { font-size: 1.05rem; font-weight: 700; color: #0f2d4a; }
+.merke { font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 3px 11px; white-space: nowrap; }
+.bra { background: #c6f6d5; color: #22543d; }
+.normal { background: #e2e8f0; color: #2d3748; }
+.daarlig { background: #fed7d7; color: #822727; }
+.vf { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.vf b { font-size: 1.1rem; }
+.liten { font-size: 0.8rem; color: #5a6778; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.87rem; }
+th { text-align: left; font-weight: 600; color: #5a6778; font-size: 0.78rem; padding: 3px 0; border-bottom: 1px solid #e2e8f0; }
+td { padding: 5px 0; border-bottom: 1px solid #edf2f7; }
+th + th, td + td { text-align: right; font-variant-numeric: tabular-nums; padding-left: 10px; }
+
+details { margin-bottom: 20px; }
+summary { cursor: pointer; font-weight: 700; }
+details p, details li { font-size: 0.87rem; color: #4a5568; margin-top: 8px; max-width: 70ch; }
+details ul { padding-left: 18px; }
+footer { text-align: center; font-size: 0.72rem; color: #5a6778; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="stripe">TEST – ikke lenket fra Elvesona</div>
+<main>
+  <div class="banner">
+    <a href="../">← Oversiktskart</a>
+    <h1 id="tittel">Beste plass i morgen</h1>
+    <div class="dato" id="dato">Laster …</div>
+    <div class="valg">
+      <button type="button" id="knappMorgen" aria-pressed="true">I morgen</button>
+      <button type="button" id="knappTidligere" aria-pressed="false">Tidligere dag</button>
+      <span id="dagvalg" hidden>
+        <button type="button" id="forrige" aria-label="Forrige dag">‹</button>
+        <input type="date" id="dag" aria-label="Velg dag">
+        <button type="button" id="nesteDag" aria-label="Neste dag">›</button>
+      </span>
+    </div>
+  </div>
+  <div class="beskjed" id="beskjed" role="status"></div>
+  <div id="innhold"></div>
+  <details class="kort">
+    <summary>Slik er dette regnet ut</summary>
+    <ul>
+      <li><strong>Vannføring:</strong> i Audna, Lygna, Sygna og Tovdalselva anslås neste dag fra vannføringen nå, utviklingen siste døgn, regnet som har falt og regnet som er varslet. Sammenhengen er målt på 2016–2025. Mandalselva og Otra er regulert, så der brukes dagens vannføring.</li>
+      <li><strong>Forhold:</strong> hvor mye laks elva har gitt ved den vannføringen i samme måned, sammenlignet med en vanlig dag i elva.</li>
+      <li><strong>Sone:</strong> laks per døgn i sonen ved den vannføringen i samme måned, 2016–2026.</li>
+    </ul>
+    <p id="treff"></p>
+    <p>Tallene er historikk. Ingen vet hvor mye fisk som står i elva, og antall fiskere er ikke med. Store soner som Sone 3 i Mandalselva (13 km) får derfor høye tall uten at hver fisker får mer.</p>
+  </details>
+  <footer>
+    Vannføring: NVE · Regnvarsel og nedbør: Meteorologisk institutt · Fangst: Inatur og elveeierlagene<br>
+    © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.6">· v0.001</span>
+  </footer>
+</main>
+<script>
+const VF_FIL = { audna: 'vannforing', lygna: 'vannforing_lygna', mandalselva: 'vannforing_mandalselva', otra: 'vannforing_otra', sygna: 'vannforing_sygna', tovdalselva: 'vannforing_tovdalselva' };
+const REGN_FIL = { audna: 'nedbor', lygna: 'nedbor_lygna', sygna: 'nedbor_sygna', tovdalselva: 'nedbor_tovdalselva' };
+const TIME = 3600 * 1000;
+const UKEDAG = ['son', 'man', 'tir', 'ons', 'tor', 'fre', 'lor'];
+const el = id => document.getElementById(id);
+const tall = (v, d) => Number(v).toFixed(d === undefined ? (v < 10 ? 1 : 0) : d).replace('.', ',');
+const soneNavn = z => z.replace(/^Sone(?=\d)/, 'Sone ');
+const mmdd = d => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const isoDag = d => d.getFullYear() + '-' + mmdd(d);
+const fraIso = s => new Date(s + 'T12:00:00');
+const langDato = d => d.toLocaleDateString('no-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+let MODELL = null, SESONG = null, HISTORIKK = null;
+
+async function hent(fil, tekst) {
+  const r = await fetch('../data/' + fil);
+  if (!r.ok) throw new Error(fil + ': ' + r.status);
+  return tekst ? r.text() : r.json();
+}
+
+// ── Vannføring neste dag ──────────────────────────────────────────────────
+// Samme formel som neste() i scripts/anbefaling_modell.py. Endres én, må begge endres.
+function nesteDogn(k, q, dq, p, pf) {
+  const vaatt = p >= MODELL.vaattMm, w = Math.sqrt(q);
+  const ledd = [q, Math.max(dq, 0), Math.min(dq, 0), p * w, pf * w].concat(vaatt ? [p, p * p * w / 10] : []);
+  const sum = (vaatt ? k.vaatt : k.tort).reduce((s, c, i) => s + c * ledd[i], 0);
+  return Math.max(0.05, q * 0.5, q + sum);
+}
+
+// Regn i to døgnbøtter fra nå, summert som i fiskemeldingen.
+function regnBotter(json, naa) {
+  const ts = json.properties.timeseries, ut = [0, 0];
+  for (let i = 0; i < ts.length;) {
+    const t = new Date(ts[i].time).getTime(), d = ts[i].data;
+    if (t >= naa + 48 * TIME) break;
+    const en = d.next_1_hours, seks = d.next_6_hours;
+    if ((en || seks) && t >= naa - TIME) ut[t < naa + 24 * TIME ? 0 : 1] += (en || seks).details.precipitation_amount;
+    i += en ? 1 : seks ? 6 : 1;
+  }
+  return ut;
+}
+
+// Regnet siste døgn: det som var varslet for 24 timer siden (timesloggen).
+function regnSisteDogn(csv, elv, naa) {
+  let best = null, avstand = 4 * TIME;
+  for (const l of csv.split('\n')) {
+    const a = l.split(';');
+    if (a[1] !== elv || a[2] === '') continue;
+    const diff = Math.abs(new Date(a[0].replace('Z', ':00Z')).getTime() - (naa - 24 * TIME));
+    if (diff < avstand) { avstand = diff; best = parseFloat(a[2]); }
+  }
+  return best;
+}
+
+// Anslag for kl. 12 UTC i morgen: vannføringen nå pluss beregnet endring fram dit.
+function anslaa(m, obs, regn, regnFor, naa, maal) {
+  const o = obs.filter(x => x.value !== null).map(x => [new Date(x.time).getTime(), x.value]);
+  if (!o.length) return null;
+  const [sist, live] = o[o.length - 1];
+  const ut = { naa: live, alder: (naa - sist) / TIME, regn: null };
+  if (m.regulert) return Object.assign(ut, { anslag: live, spenn: m.spenn.alle });
+  const snitt = (a, b) => {
+    const v = o.filter(x => x[0] > sist - b * TIME && x[0] <= sist - a * TIME).map(x => x[1]);
+    return v.length >= 12 ? v.reduce((s, x) => s + x, 0) / v.length : null;
+  };
+  const q = snitt(0, 24), q0 = snitt(24, 48);
+  if (q === null || q0 === null || !regn) return Object.assign(ut, { anslag: live, spenn: m.spenn.vaatt, mangler: true });
+  const y1 = nesteDogn(m.vf, q, q - q0, regn[0], regnFor || 0);
+  const y2 = nesteDogn(m.vf, y1, y1 - q, regn[1], regn[0]);
+  const t = (maal - naa) / TIME;
+  const a = live + (y1 - q) * Math.min(t, 24) / 24 + (y2 - y1) * Math.max(0, t - 24) / 24;
+  return Object.assign(ut, {
+    anslag: Math.max(0.05, live * 0.5, a), regn: regn[0] + regn[1] * Math.max(0, t - 24) / 24,
+    // Spennet er målt for ett døgn fram. Tidlig på dagen er det lenger til i morgen, og det utvides.
+    spenn: m.spenn[Math.max(regn[0], regn[1]) >= MODELL.vaattMm ? 'vaatt' : 'tort'].map(s => Math.pow(s, Math.max(1, t / 17))), mangler: regnFor === null
+  });
+}
+
+// ── Sesong og anbefaling ──────────────────────────────────────────────────
+function soneAapen(elv, sone, d) {
+  const e = SESONG[elv], s = (e.soner || {})[sone] || {}, md = mmdd(d);
+  if (s.stengt || md < (s.start || e.start) || md > (s.slutt || e.slutt)) return false;
+  return !((e.ukedager || {})[sone] || []).some(u => u.grad === 'stengt' && u.dager.includes(UKEDAG[d.getDay()]));
+}
+
+function vurderElv(elv, vf, dag) {
+  const m = MODELL.elver[elv], t = m.mnd[dag.getMonth() + 1];
+  if (!t) return null;
+  const i = Math.min(Math.floor(vf.anslag / m.steg), t.indeks.length - 1);
+  const soner = Object.entries(t.soner).filter(([z]) => soneAapen(elv, z, dag))
+    .map(([z, v]) => ({ navn: z, rate: v.rate[i] })).sort((a, b) => b.rate - a.rate);
+  if (!soner.length) return null;
+  return { elv, navn: m.navn, regulert: m.regulert, naa: vf.naa, anslag: vf.anslag, spenn: vf.spenn, regn: vf.regn,
+    mangler: vf.mangler, alder: vf.alder, indeks: t.indeks[i], dager: t.dager[i], normal: t.normal, soner: soner.slice(0, 3) };
+}
+
+function niva(i) {
+  return i >= 1.1 ? ['bra', 'Bedre enn normalt'] : i >= 0.8 ? ['normal', 'Omtrent normalt'] : ['daarlig', 'Dårligere enn normalt'];
+}
+
+// ── Visning ───────────────────────────────────────────────────────────────
+function elvKort(r) {
+  const [kl, tekst] = niva(r.indeks), fasit = r.fasit !== undefined;
+  const maalt = fasit ? `, målt ${tall(r.fasit)}` : '';
+  const regn = r.regulert ? 'Regulert elv: regner med samme vannføring som i dag.'
+    : r.regn === null ? 'Regnvarsel mangler.' : `Regn: ${tall(r.regn, 0)} mm.`;
+  const merknad = [regn];
+  if (r.dager < 10) merknad.push(`Få dager å bygge på (${tall(r.dager, 0)}).`);
+  if (r.mangler) merknad.push('Noe data mangler, så anslaget er mer usikkert.');
+  if (r.alder > 6) merknad.push(`Siste måling er ${tall(r.alder, 0)} timer gammel.`);
+  const spenn = r.spenn ? ` <span class="liten">(trolig ${tall(r.anslag * r.spenn[0])}–${tall(r.anslag * r.spenn[1])})</span>` : '';
+  return `<section class="kort"><div class="elvhode"><a href="../${r.elv}/">${r.navn}</a><span class="merke ${kl}">${tekst}</span></div>
+    <p class="vf">${tall(r.naa)} → <b>${tall(r.anslag)} m³/s</b>${spenn}${maalt}</p>
+    <p class="liten">${merknad.join(' ')}</p>
+    <table><thead><tr><th>Beste soner</th><th>Laks per døgn</th>${fasit ? '<th>Tatt</th>' : ''}</tr></thead><tbody>
+    ${r.soner.map(s => `<tr><td>${soneNavn(s.navn)}</td><td>${tall(s.rate, 1)}</td>${fasit ? `<td>${s.tatt}</td>` : ''}</tr>`).join('')}
+    </tbody></table>${fasit ? `<p class="liten" style="margin-top:8px">Hele elva: ${r.tatt} laks denne dagen. Vanlig dag: ${tall(r.normal, 1)}.</p>` : ''}</section>`;
+}
+
+function vis(rader) {
+  rader.sort((a, b) => b.indeks - a.indeks);
+  const b = rader[0], alle = rader.flatMap(r => r.soner.map(s => ({ ...s, elv: r.navn }))).sort((x, y) => y.rate - x.rate);
+  const f = alle[0], ingen = b.indeks < 1.1;
+  const tatt = s => s.tatt === undefined ? '' : ` Det ble tatt ${s.tatt}.`;
+  el('innhold').innerHTML = `<div class="topp">
+    <section class="kort"><h2>Best forhold</h2><p class="svar">${ingen ? 'Ingen elv skiller seg ut' : `${b.navn}, ${soneNavn(b.soner[0].navn)}`}</p>
+      <p>${ingen ? `Nærmest er ${b.navn}, ${soneNavn(b.soner[0].navn)}.` : `Rundt ${tall(b.anslag)} m³/s har gitt ${tall(b.indeks, 1)} ganger så mye laks som en vanlig dag i ${b.navn}.`}${tatt(b.soner[0])}</p></section>
+    <section class="kort"><h2>Flest laks</h2><p class="svar">${f.elv}, ${soneNavn(f.navn)}</p>
+      <p>${tall(f.rate, 1)} laks per døgn i snitt ved slik vannføring.${tatt(f)} Deretter ${alle.slice(1, 3).map(s => `${s.elv} ${soneNavn(s.navn)} (${tall(s.rate, 1)})`).join(' og ')}.</p></section>
+  </div><h2 class="seksjon">Elvene, best forhold først</h2><div class="elver">${rader.map(elvKort).join('')}</div>`;
+}
+
+function knapper(tidligere) {
+  el('knappMorgen').setAttribute('aria-pressed', String(!tidligere));
+  el('knappTidligere').setAttribute('aria-pressed', String(tidligere));
+  el('dagvalg').hidden = !tidligere;
+  el('tittel').textContent = tidligere ? 'Hva anbefalingen ville sagt' : 'Beste plass i morgen';
+}
+
+async function visMorgen() {
+  knapper(false);
+  const naa = Date.now(), n = new Date(naa);
+  const dag = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 12);
+  el('dato').textContent = langDato(dag);
+  el('beskjed').textContent = '';
+  el('innhold').innerHTML = '';
+  const aapne = Object.keys(MODELL.elver).filter(e => MODELL.elver[e].mnd[dag.getMonth() + 1]
+    && Object.keys(MODELL.elver[e].mnd[dag.getMonth() + 1].soner).some(z => soneAapen(e, z, dag)));
+  if (!aapne.length) {
+    const start = e => SESONG[e].start, forst = Object.keys(MODELL.elver).map(start).sort()[0];
+    const navn = Object.keys(MODELL.elver).filter(e => start(e) === forst).map(e => MODELL.elver[e].navn);
+    el('beskjed').textContent = `Ingen av elvene er åpne i morgen. Først ut er ${navn.join(', ').replace(/, ([^,]*)$/, ' og $1')} `
+      + `${Number(forst.slice(3))}. ${fraIso('2027-' + forst).toLocaleDateString('no-NO', { month: 'long' })}. Velg «Tidligere dag» for å se hvordan anbefalingen ville truffet.`;
+    return;
+  }
+  let logg = '';
+  try { logg = await hent('logg/nedbor_vf_' + new Date(naa - 24 * TIME).getUTCFullYear() + '.csv', true); } catch (e) { /* anslaget merkes som usikrere */ }
+  const maal = Date.UTC(dag.getFullYear(), dag.getMonth(), dag.getDate(), 12), feil = [];
+  const rader = (await Promise.all(aapne.map(async e => {
+    const m = MODELL.elver[e];
+    try {
+      const [v, r] = await Promise.all([hent(VF_FIL[e] + '.json'), m.regulert ? null : hent(REGN_FIL[e] + '.json').catch(() => null)]);
+      const vf = anslaa(m, v.data[0].observations, r && regnBotter(r, naa), regnSisteDogn(logg, e, naa), naa, maal);
+      return vf && vurderElv(e, vf, dag);
+    } catch (err) { feil.push(m.navn); return null; }
+  }))).filter(Boolean);
+  if (!el('knappMorgen').matches('[aria-pressed="true"]')) return;
+  if (feil.length) el('beskjed').textContent = 'Fikk ikke hentet vannføring for ' + feil.join(', ') + '.';
+  if (rader.length) vis(rader);
+}
+
+async function visTidligere(iso) {
+  knapper(true);
+  if (!HISTORIKK) HISTORIKK = await hent('anbefaling_historikk.json');
+  const dager = Object.keys(HISTORIKK).sort();
+  el('dag').min = dager[0]; el('dag').max = dager[dager.length - 1]; el('dag').value = iso;
+  el('dato').textContent = langDato(fraIso(iso));
+  const rad = HISTORIKK[iso];
+  el('beskjed').textContent = rad ? '' : 'Ingen data for denne dagen. Velg en dag i juni–september 2021–2025.';
+  el('innhold').innerHTML = '';
+  if (!rad) return;
+  const rader = Object.entries(rad).map(([e, v]) => ({
+    elv: e, navn: MODELL.elver[e].navn, regulert: MODELL.elver[e].regulert, naa: v[0], anslag: v[1], fasit: v[2], regn: v[3],
+    indeks: v[4], dager: v[5], tatt: v[6], normal: v[7], soner: v[8].slice(0, 3).map(s => ({ navn: s[0], rate: s[1], tatt: s[2] }))
+  })).filter(r => r.soner.length);
+  if (rader.length) vis(rader);
+}
+
+function bla(steg) {
+  const dager = Object.keys(HISTORIKK || {}).sort(), i = dager.indexOf(el('dag').value);
+  const ny = dager[i + steg];
+  if (i >= 0 && ny) visTidligere(ny);
+}
+
+el('knappMorgen').addEventListener('click', visMorgen);
+el('knappTidligere').addEventListener('click', () => visTidligere(el('dag').value || '2024-07-11'));
+el('dag').addEventListener('change', () => { if (el('dag').value) visTidligere(el('dag').value); });
+el('forrige').addEventListener('click', () => bla(-1));
+el('nesteDag').addEventListener('click', () => bla(1));
+
+(async function start() {
+  try {
+    const [m, s] = await Promise.all([hent('anbefaling_modell.json'), hent('sesong.json')]);
+    if (!m.elver || !s.elver) throw new Error('tomme data');
+    MODELL = m; SESONG = s.elver;
+    const u = m.treff.uregulert, r = m.treff.regulert, x = v => tall(v[0], 1);
+    el('treff').textContent = `Prøvd på 2021–2025: i de uregulerte elvene ga dager merket «bedre enn normalt» ${x(u.bra)} ganger så mye laks som en vanlig dag, `
+      + `og «dårligere enn normalt» ${x(u.daarlig)} ganger. I Mandalselva og Otra er forskjellen mindre (${x(r.bra)} mot ${x(r.daarlig)}).`;
+    await visMorgen();
+  } catch (e) {
+    el('dato').textContent = '';
+    el('beskjed').textContent = 'Fikk ikke lastet dataene. Prøv å laste siden på nytt.';
+  }
+})();
+</script>
+</body>
+</html>

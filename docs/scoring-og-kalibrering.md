@@ -31,6 +31,17 @@ Hardt vunne funn — dyre å lære på nytt. Overført fra prosjektminnet 2026-0
   sesong-/oppgangsprofil fra fangstlogg + dagens vannføring (svak persistens 1–2 dager)
   + temperaturvakt hvis elva har 21 °C-regel.
 
+## Beste plass i morgen (testside `anbefaling/`, 2027-01-01)
+- Modellen bygges av `python scripts/anbefaling_modell.py` → `data/anbefaling_modell.json` (siden) og
+  `data/anbefaling_historikk.json` (avspilling 2021–2025). Kjøres på nytt når rådata oppdateres.
+- Vannføring neste døgn: uttrekk + utvikling siste døgn + regn × √vannføring. **Regnet som falt siste døgn
+  må være med**, det halverte nesten feilen i Lygna. Fiskemeldingens `RESPONS_FAKTOR` kan ikke brukes til dette:
+  den treffer dårligere enn «uendret vannføring» for ett døgn fram.
+- Elv velges på indeks (fangst ved vannføringen / elvas normal samme måned), deretter sone. Å rangere alle
+  soner på indeks ble støyete. Sonescoren 0–100 kan ikke sammenlignes mellom elver (egen P90 per elv).
+- I Mandalselva og Otra sier indeksen lite (1,1 mot 0,9 ganger normalt), i de uregulerte mye (1,4 mot 0,7).
+- Formelen ligger to steder: `neste()` i skriptet og `nesteDogn()` på siden. Endres én, må begge endres.
+
 ## Vannføringsbins
 - 5 m³/s-intervaller for Audna/Lygna/Mandalselva/Tovdalselva.
 - Samlebins: Audna 55+, Lygna 55+, Mandalselva 150+, Tovdalselva 85+, Sygna 18+ (2 m³/s-bins),
