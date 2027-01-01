@@ -308,7 +308,17 @@ def main():
     modell['treff'] = treff
     print(json.dumps(treff))
 
-    for navn, data in (('anbefaling_modell.json', modell), ('anbefaling_historikk.json', hist)):
+    # Maalt vannforing i alle elvene, ogsaa de som var stengt. Raadata forst, ellers
+    # dognloggen (06-06 UTC, saa dagen ligger paa datoen etter).
+    logg = {k: les_logg(f'vannforing_dogn_{k}.csv') for k, e in elver.items() if not e.regulert}
+    vf = {}
+    for iso in hist:
+        d = date.fromisoformat(iso)
+        q = {k: e.Q.get(d, logg.get(k, {}).get(d + DAG)) for k, e in elver.items()}
+        vf[iso] = {k: round(v, 1) for k, v in q.items() if v is not None}
+
+    for navn, data in (('anbefaling_modell.json', modell),
+                       ('anbefaling_historikk.json', {'dager': hist, 'vf': vf})):
         sti = os.path.join(ROT, 'data', navn)
         with open(sti, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

@@ -37,6 +37,13 @@ h1 { font-size: 1.35rem; line-height: 1.25; margin: 4px 0 2px; }
 .valg .kalgrid button[aria-pressed="true"] { background: #5eb6d9; color: #0f2d4a; }
 .valg .kalgrid button:disabled { opacity: 0.35; cursor: default; }
 
+.vfboks { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); }
+.vfboks h2 { font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 8px; }
+.vfliste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; list-style: none; }
+@media (min-width: 700px) { .vfliste { grid-template-columns: repeat(6, 1fr); } }
+.vfliste span { display: block; font-size: 0.78rem; color: #cbd5e1; }
+.vfliste b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
 .beskjed { background: #fffaf0; border: 1px solid #f6ad55; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.9rem; }
 .beskjed:empty { display: none; }
 
@@ -90,6 +97,7 @@ footer { text-align: center; font-size: 0.72rem; color: #5a6778; line-height: 1.
         <span id="kalender" role="dialog" aria-label="Velg dag" hidden></span>
       </span>
     </div>
+    <div class="vfboks" id="vfboks"></div>
   </div>
   <div class="beskjed" id="beskjed" role="status"></div>
   <div id="innhold"></div>
@@ -105,7 +113,7 @@ footer { text-align: center; font-size: 0.72rem; color: #5a6778; line-height: 1.
   </details>
   <footer>
     Vannføring: NVE · Regnvarsel og nedbør: Meteorologisk institutt · Fangst: Inatur og elveeierlagene<br>
-    © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.6">· v0.002</span>
+    © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.6">· v0.003</span>
   </footer>
 </main>
 <script>
@@ -122,10 +130,10 @@ const fraIso = s => new Date(s + 'T12:00:00');
 const kortDato = iso => iso.split('-').reverse().join('/');
 const langDato = d => d.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-let MODELL = null, SESONG = null, HISTORIKK = null, valgtDag = '2024-07-11';
+let MODELL = null, SESONG = null, HISTORIKK = null, VF_MAALT = null, valgtDag = '2024-07-11';
 
 async function hent(fil, tekst) {
-  const r = await fetch('../data/' + fil);
+  const r = await fetch('../data/' + fil, { cache: 'no-cache' });
   if (!r.ok) throw new Error(fil + ': ' + r.status);
   return tekst ? r.text() : r.json();
 }
@@ -229,6 +237,12 @@ function elvKort(r) {
     </tbody></table>${fasit ? `<p class="liten" style="margin-top:8px">Fasit for hele elva: ${r.tatt} laks. En vanlig dag: ${tall(r.normal, 1)}.</p>` : ''}</section>`;
 }
 
+// Vannføringen i alle seks elvene, også de som er stengt den dagen.
+function visVannforing(tittel, verdier) {
+  el('vfboks').innerHTML = `<h2>${tittel}</h2><ul class="vfliste">${Object.keys(MODELL.elver).map(e =>
+    `<li><span>${MODELL.elver[e].navn}</span><b>${verdier[e] === undefined ? '–' : tall(verdier[e])}</b></li>`).join('')}</ul>`;
+}
+
 function vis(rader) {
   rader.sort((a, b) => b.indeks - a.indeks);
   const b = rader[0], s = b.soner[0], ingen = b.indeks < 1.1, sted = `${b.navn}, ${soneNavn(s.navn)}`;
@@ -252,6 +266,7 @@ async function visMorgen() {
   el('dato').textContent = langDato(dag);
   el('beskjed').textContent = '';
   el('innhold').innerHTML = '';
+  el('vfboks').innerHTML = '';
   const aapne = Object.keys(MODELL.elver).filter(e => MODELL.elver[e].mnd[dag.getMonth() + 1]
     && Object.keys(MODELL.elver[e].mnd[dag.getMonth() + 1].soner).some(z => soneAapen(e, z, dag)));
   if (!aapne.length) {
@@ -259,27 +274,35 @@ async function visMorgen() {
     const navn = Object.keys(MODELL.elver).filter(e => start(e) === forst).map(e => MODELL.elver[e].navn);
     el('beskjed').textContent = `Ingen av elvene er åpne i morgen. Først ut er ${navn.join(', ').replace(/, ([^,]*)$/, ' og $1')} `
       + `${Number(forst.slice(3))}. ${fraIso('2027-' + forst).toLocaleDateString('nb-NO', { month: 'long' })}. Velg «Tidligere dag» for å se hvordan anbefalingen ville truffet.`;
-    return;
   }
   let logg = '';
   try { logg = await hent('logg/nedbor_vf_' + new Date(naa - 24 * TIME).getUTCFullYear() + '.csv', true); } catch (e) { /* anslaget merkes som usikrere */ }
   const maal = Date.UTC(dag.getFullYear(), dag.getMonth(), dag.getDate(), 12), feil = [];
-  const rader = (await Promise.all(aapne.map(async e => {
+  const naaVf = {}, iMorgen = {};
+  const rader = (await Promise.all(Object.keys(MODELL.elver).map(async e => {
     const m = MODELL.elver[e];
     try {
       const [v, r] = await Promise.all([hent(VF_FIL[e] + '.json'), m.regulert ? null : hent(REGN_FIL[e] + '.json').catch(() => null)]);
       const vf = anslaa(m, v.data[0].observations, r && regnBotter(r, naa), regnSisteDogn(logg, e, naa), naa, maal);
-      return vf && vurderElv(e, vf, dag);
+      if (!vf) return null;
+      naaVf[e] = vf.naa; iMorgen[e] = vf.anslag;
+      return aapne.includes(e) ? vurderElv(e, vf, dag) : null;
     } catch (err) { feil.push(m.navn); return null; }
   }))).filter(Boolean);
   if (!el('knappMorgen').matches('[aria-pressed="true"]')) return;
-  if (feil.length) el('beskjed').textContent = 'Fikk ikke hentet vannføring for ' + feil.join(', ') + '.';
+  // Anslaget er målt på sommervannføring, så utenfor sesong vises bare vannføringen nå.
+  if (aapne.length) visVannforing('Anslått vannføring i morgen, m³/s', iMorgen);
+  else visVannforing('Vannføring nå, m³/s', naaVf);
+  if (feil.length && aapne.length) el('beskjed').textContent = 'Fikk ikke hentet vannføring for ' + feil.join(', ') + '.';
   if (rader.length) vis(rader);
 }
 
 async function visTidligere(iso) {
   knapper(true);
-  if (!HISTORIKK) HISTORIKK = await hent('anbefaling_historikk.json');
+  if (!HISTORIKK) {
+    const h = await hent('anbefaling_historikk.json');
+    HISTORIKK = h.dager; VF_MAALT = h.vf;
+  }
   const dager = Object.keys(HISTORIKK).sort();
   valgtDag = iso;
   el('dag').textContent = kortDato(iso);
@@ -288,6 +311,7 @@ async function visTidligere(iso) {
   lukkKalender();
   el('dato').textContent = langDato(fraIso(iso));
   const rad = HISTORIKK[iso];
+  visVannforing('Målt vannføring denne dagen, m³/s', VF_MAALT[iso] || {});
   el('beskjed').textContent = rad ? '' : 'Ingen data for denne dagen. Velg en dag i juni–september 2021–2025.';
   el('innhold').innerHTML = '';
   if (!rad) return;
