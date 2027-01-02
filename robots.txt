@@ -4,7 +4,6 @@ Allow: /
 # Administrasjon og arbeidsområder skal ikke indekseres
 Disallow: /admin/
 Disallow: /staging/
-Disallow: /anbefaling/
 Disallow: /scripts/
 Disallow: /docs/
 Disallow: /data/
