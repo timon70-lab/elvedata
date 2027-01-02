@@ -3,6 +3,9 @@
 Kilde: claude.ai-prosjektet «Salmon fishing advisor» (prosjektinstruksjoner), overført 2026-09-20.
 Oppdateres hver sesong — bekreft mot Inatur/elveeierlag.
 
+Kvotene som vises på nettsiden ligger i `data/kvoter.json` og redigeres i admin under Kvoter (fra
+2027-01-02). Denne fila er utfyllende notater og leses ikke av nettsiden.
+
 ## Lygna
 - Døgnkvote: 1 laks
 - Sesongkvote: 5 laks

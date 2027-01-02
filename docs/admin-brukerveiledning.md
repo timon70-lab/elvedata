@@ -148,6 +148,19 @@ dashbordene.
 
 ---
 
+## 📏 Kvoter
+
+Skriver `data/kvoter.json`, som er kvotene i banneret i de seks elvekartene.
+
+- Velg elv og rediger **linjene** (etikett og tekst). Kolon settes automatisk. Linjer kan legges
+  til, flyttes opp og fjernes.
+- **Gjelder sesongen** vises i banneret. Endre årstallet først når kvotene er kontrollert mot årets
+  regler. Elver med gammelt årstall er markert i oversikten til høyre.
+- **Sist bekreftet** og **Kilde** er til deg selv og vises ikke på nettsiden.
+- **Lagre til GitHub** lagrer alle elvene du har endret. Endringen vises etter inntil ~10 minutter.
+
+---
+
 ## 💬 Tilbakemeldinger
 
 Viser innsendinger fra `elvesona.no/tilbakemelding/`. De lagres i det **private** repoet

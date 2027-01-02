@@ -233,6 +233,29 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
         box-shadow: 0 2px 8px rgba(0,0,0,0.4); flex: 0 0 auto; background: #718096; }
 .ses-mk-txt { font-size: 0.76rem; color: #e2e8f0; line-height: 1.4; }
 .ses-mk-txt small { color: #94a3b8; font-size: 0.68rem; }
+/* ---- Kvoter ---- */
+.kv-felt { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+        font-size: 0.85rem; background: #fff; color: #1a202c; }
+.kv-rad { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.kv-rad .kv-felt { font-size: 0.8rem; padding: 7px 8px; min-width: 0; }
+.kv-rad .kv-etikett { flex: 0 0 30%; width: 30%; }
+.kv-rad .kv-tekst { flex: 1; }
+.kv-rad button { background: #f1f5f9; color: #475569; padding: 6px 9px; font-size: 0.75rem; flex: 0 0 auto; }
+.kv-rad button:hover { background: #e2e8f0; }
+.kv-rad button:disabled { opacity: 0.35; cursor: default; }
+.kv-rad button.fjern { background: #fee2e2; color: #b91c1c; }
+.kv-rad button.fjern:hover { background: #fecaca; }
+.kv-dato { display: flex; gap: 6px; }
+.kv-dato button { flex: 0 0 auto; padding: 6px 10px; font-size: 0.75rem; }
+.kv-pv { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.72rem; color: #94a3b8; line-height: 1.5; }
+.kv-pv strong { color: #cbd5e1; }
+.kv-status { width: 100%; font-size: 0.74rem; margin-top: 12px; border-collapse: collapse; }
+.kv-status th { text-align: left; color: #94a3b8; font-weight: 600; padding: 4px 6px 4px 0; }
+.kv-status td { padding: 5px 6px 5px 0; border-top: 1px solid #f1f5f9; color: #475569; }
+.kv-status td.gammel { color: #b45309; font-weight: 600; }
+#kvStatus { font-size: 0.8rem; margin-top: 10px; min-height: 1.2em; }
+#kvStatus.ok { color: #276749; }
+#kvStatus.err { color: #c53030; }
 .vid-type-badge.video { background: #ede9fe; color: #6d28d9; }
 #vidFilter, #listElv, #listSone { padding: 4px 8px; font-size: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; }
 #vidCount { font-size: 0.72rem; color: #64748b; white-space: nowrap; }
@@ -630,6 +653,70 @@ input[type="range"] { width: 100%; accent-color: #2b6cb0; }
         </div>
         <div class="hint" style="color:#94a3b8">Åpningsvinduet er 30 dager. Datoen brukes også til dagsstatusen for sonen over.</div>
       </div>
+    </div>
+
+  </div>
+</div>
+</details>
+
+<details class="card-details" id="kvoterDetails">
+  <summary>📏 Kvoter <span class="sum-hint">(kvotene i banneret i elvekartene)</span></summary>
+<div class="card">
+  <div class="layout">
+
+    <div class="col-left">
+      <div class="ses-field">
+        <label for="kvElv">Elv</label>
+        <select id="kvElv" class="kv-felt" onchange="kvByttElv()"></select>
+      </div>
+
+      <div class="ses-date-grid">
+        <div>
+          <label for="kvSesong">Gjelder sesongen</label>
+          <input type="number" id="kvSesong" class="kv-felt" min="2020" max="2100" step="1" oninput="kvOnFelt()">
+        </div>
+        <div>
+          <label for="kvBekreftet">Sist bekreftet</label>
+          <div class="kv-dato">
+            <input type="date" id="kvBekreftet" class="kv-felt" onchange="kvOnFelt()">
+            <button class="secondary" onclick="kvIdag()">I dag</button>
+          </div>
+        </div>
+      </div>
+      <div class="hint">Sesongen vises i banneret. Endre den først når kvotene er kontrollert mot årets regler.</div>
+
+      <div class="ses-field" style="margin-top:12px">
+        <label for="kvKilde">Kilde <span style="font-weight:400;color:#94a3b8">(lenke, valgfritt)</span></label>
+        <input type="url" id="kvKilde" class="kv-felt" oninput="kvOnFelt()" placeholder="https://…">
+        <div class="hint">«Sist bekreftet» og kilde vises bare her, ikke på nettsiden.</div>
+      </div>
+
+      <div class="ses-sec-hdr"><h3>Linjer i banneret</h3><span class="ses-count" id="kvAntall"></span></div>
+      <div id="kvLinjer"></div>
+      <div class="save-row" style="margin-top:8px">
+        <button class="secondary" onclick="kvNyLinje()">+ Legg til linje</button>
+      </div>
+
+      <div class="warn">⚠️ Lagring skriver direkte til <b>data/kvoter.json</b> for alle elvene du har endret.
+      Fiskere kan rette seg etter det som står her, så kontroller tallene mot de offisielle reglene.</div>
+
+      <div class="save-row">
+        <button id="kvSaveBtn" onclick="kvLagre()" disabled>💾 Lagre til GitHub</button>
+        <button class="secondary" onclick="kvLast()">↺ Last på nytt</button>
+      </div>
+      <div id="kvStatus"></div>
+    </div>
+
+    <div class="col-right">
+      <h2 style="margin-bottom:8px">Forhåndsvisning</h2>
+      <div class="ses-pv">
+        <div class="ses-pv-title" id="kvPvTitle">Banneret i elvekartet</div>
+        <div class="kv-pv" id="kvPv"></div>
+      </div>
+      <table class="kv-status">
+        <thead><tr><th>Elv</th><th>Sesong</th><th>Sist bekreftet</th></tr></thead>
+        <tbody id="kvOversikt"></tbody>
+      </table>
     </div>
 
   </div>
@@ -3674,6 +3761,187 @@ async function sesLagre() {
   btn.disabled = false;
 }
 
+/* ======================= KVOTER =======================
+   data/kvoter.json leses av fetchKvoter() i de seks elvekartene. Tekstene vises
+   med textContent begge steder, så tegn som < og > kan skrives rett inn. */
+const KVOTER_PATH = 'data/kvoter.json';
+let kvData = null, kvSha = null, kvElv = null;
+
+function kvStatus(msg, isErr) {
+  const el = document.getElementById('kvStatus');
+  el.textContent = msg;
+  el.className = isErr ? 'err' : 'ok';
+}
+
+async function kvLast() {
+  kvStatus('Henter kvoter …', false);
+  document.getElementById('kvSaveBtn').disabled = true;
+  try {
+    const r = await fetchJsonFile(KVOTER_PATH);
+    if (!r.sha || !r.list || !r.list.elver) {
+      kvStatus('data/kvoter.json finnes ikke ennå — last den opp først.', true);
+      return;
+    }
+    kvData = r.list;
+    kvSha = r.sha;
+    const sel = document.getElementById('kvElv');
+    sel.innerHTML = '';
+    Object.keys(kvData.elver).forEach(k => sel.add(new Option(RIVER_NAMES[k] || k, k)));
+    if (kvElv && kvData.elver[kvElv]) sel.value = kvElv;
+    kvByttElv();
+    document.getElementById('kvSaveBtn').disabled = false;
+    kvStatus('Kvoter lastet. ✓', false);
+  } catch (e) {
+    kvStatus('Kunne ikke hente kvoter: ' + e.message, true);
+  }
+}
+
+function kvByttElv() {
+  kvElv = document.getElementById('kvElv').value;
+  const e = kvData.elver[kvElv];
+  if (!Array.isArray(e.linjer)) e.linjer = [];
+  document.getElementById('kvSesong').value = e.sesong || '';
+  document.getElementById('kvBekreftet').value = e.bekreftet || '';
+  document.getElementById('kvKilde').value = e.kilde || '';
+  kvTegnLinjer();
+  kvTegnPreview();
+}
+
+function kvOnFelt() {
+  if (!kvData) return;
+  const e = kvData.elver[kvElv];
+  e.sesong = parseInt(document.getElementById('kvSesong').value, 10) || null;
+  e.bekreftet = document.getElementById('kvBekreftet').value || null;
+  e.kilde = document.getElementById('kvKilde').value.trim();
+  kvTegnPreview();
+}
+
+function kvIdag() {
+  const d = new Date();
+  document.getElementById('kvBekreftet').value = d.getFullYear() + '-'
+    + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  kvOnFelt();
+}
+
+function kvTegnLinjer() {
+  const linjer = kvData.elver[kvElv].linjer;
+  const boks = document.getElementById('kvLinjer');
+  boks.textContent = '';
+  const knapp = (tekst, tittel, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = tekst; b.title = tittel;
+    b.setAttribute('aria-label', tittel); b.onclick = fn;
+    return b;
+  };
+  linjer.forEach((l, i) => {
+    const rad = document.createElement('div');
+    rad.className = 'kv-rad';
+    [['etikett', 'kv-etikett', 'f.eks. Døgn', 'Etikett'], ['tekst', 'kv-tekst', 'f.eks. 1 laks', 'Tekst']].forEach(f => {
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.className = 'kv-felt ' + f[1]; inp.value = l[f[0]] || '';
+      inp.placeholder = f[2]; inp.setAttribute('aria-label', f[3] + ', linje ' + (i + 1));
+      inp.oninput = () => { l[f[0]] = inp.value; kvTegnPreview(); };
+      rad.appendChild(inp);
+    });
+    const opp = knapp('↑', 'Flytt opp', () => {
+      linjer.splice(i - 1, 0, linjer.splice(i, 1)[0]); kvTegnLinjer(); kvTegnPreview();
+    });
+    opp.disabled = i === 0;
+    const fjern = knapp('✕', 'Fjern linja', () => { linjer.splice(i, 1); kvTegnLinjer(); kvTegnPreview(); });
+    fjern.className = 'fjern';
+    rad.append(opp, fjern);
+    boks.appendChild(rad);
+  });
+}
+
+function kvNyLinje() {
+  if (!kvData) return;
+  kvData.elver[kvElv].linjer.push({ etikett: '', tekst: '' });
+  kvTegnLinjer();
+  kvTegnPreview();
+  const felt = document.querySelectorAll('#kvLinjer .kv-etikett');
+  felt[felt.length - 1].focus();
+}
+
+function kvTegnPreview() {
+  const e = kvData.elver[kvElv];
+  const synlige = e.linjer.filter(l => (l.etikett || '').trim() && (l.tekst || '').trim());
+  document.getElementById('kvAntall').textContent = e.linjer.length + ' linjer';
+  document.getElementById('kvPvTitle').textContent = 'Banneret i elvekartet · ' + (RIVER_NAMES[kvElv] || kvElv);
+  const pv = document.getElementById('kvPv');
+  pv.textContent = '';
+  const ut = synlige.map(l => [l.etikett.trim(), l.tekst.trim()]);
+  if (!ut.length) ut.push(['Kvoter', 'ikke tilgjengelig nå – sjekk reglene hos elveeierlaget']);
+  else if (e.sesong) ut.push(['Kvotene gjelder', 'sesongen ' + e.sesong]);
+  ut.forEach(x => {
+    const d = document.createElement('div');
+    const b = document.createElement('strong');
+    b.textContent = x[0] + ':';
+    d.append(b, ' ' + x[1]);
+    pv.appendChild(d);
+  });
+
+  const tb = document.getElementById('kvOversikt');
+  tb.textContent = '';
+  const aar = new Date().getFullYear();
+  Object.keys(kvData.elver).forEach(k => {
+    const o = kvData.elver[k];
+    const tr = document.createElement('tr');
+    const celler = [RIVER_NAMES[k] || k, o.sesong || '–', o.bekreftet ? fmtDate(o.bekreftet) : 'ikke registrert'];
+    celler.forEach((c, i) => {
+      const td = document.createElement('td');
+      td.textContent = c;
+      if (i === 1 && (!o.sesong || o.sesong < aar)) td.className = 'gammel';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+function kvValider() {
+  const feil = [];
+  Object.keys(kvData.elver).forEach(k => {
+    const e = kvData.elver[k];
+    const navn = RIVER_NAMES[k] || k;
+    if (!Number.isInteger(e.sesong) || e.sesong < 2020 || e.sesong > 2100) feil.push(navn + ': ugyldig sesong');
+    if (e.bekreftet && !/^\d{4}-\d{2}-\d{2}$/.test(e.bekreftet)) feil.push(navn + ': ugyldig dato');
+    if (e.kilde && !/^https?:\/\/\S+$/.test(e.kilde)) feil.push(navn + ': kilden må være en lenke (https://…)');
+    if (!Array.isArray(e.linjer) || !e.linjer.length) { feil.push(navn + ': ingen linjer'); return; }
+    if (e.linjer.some(l => !(l.etikett || '').trim() || !(l.tekst || '').trim())) {
+      feil.push(navn + ': en linje mangler etikett eller tekst');
+    }
+  });
+  return feil;
+}
+
+async function kvLagre() {
+  if (!getToken()) { kvStatus('Lagre token først.', true); return; }
+  if (!kvData || !kvSha) { kvStatus('Last kvoter først.', true); return; }
+  const feil = kvValider();
+  if (feil.length) { kvStatus('Ikke lagret — ' + feil.join(' · '), true); return; }
+
+  const btn = document.getElementById('kvSaveBtn');
+  btn.disabled = true;
+  kvStatus('Lagrer …', false);
+  try {
+    Object.values(kvData.elver).forEach(e => e.linjer.forEach(l => {
+      l.etikett = l.etikett.trim().replace(/\s*:$/, '');   // kolon settes av kartet
+      l.tekst = l.tekst.trim();
+    }));
+    if (!kvData._meta) kvData._meta = {};
+    kvData._meta.endret = todayStr();
+    kvData._meta.av = 'admin';
+    kvSha = await putJsonFile(KVOTER_PATH, kvData, 'Kvoter oppdatert via adminpanel', kvSha);
+    kvTegnLinjer();
+    kvTegnPreview();
+    kvStatus('Lagret! ✓ Elvekartene viser endringen ved neste sidelasting (Pages-cache ~10 min).', false);
+  } catch (e) {
+    kvStatus('Lagring feilet: ' + e.message, true);
+  }
+  btn.disabled = false;
+}
+
+kvLast();
 loadConfig();
 </script>
 

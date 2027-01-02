@@ -93,6 +93,7 @@ Dette skillet er sentralt for å forstå systemet.
 
 - `data/config.json` — vekting, `shrinkC`, `shrinkCElv`, `knee`, sparkline-skala
 - `data/sesong.json` — sesongdatoer (dashbord og oversiktskart)
+- `data/kvoter.json` — kvotene i banneret (dashbord)
 - `data/vannforing*.json` — dagens vannføring
 - `data/nedbor*.json` — fiskemelding
 - `data/photos_<elv>.json`, `data/videoer_<elv>.json` — mediegalleri

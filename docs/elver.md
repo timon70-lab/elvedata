@@ -84,8 +84,8 @@ Mandalselva og Otra viser elvescore som fangstvektet snitt av sonescorene.
 
 ## Sesong og kvoter 2026
 
-Sesongdatoer leses fra `data/sesong.json` (endres i admin). Kvoter står i banneret i hvert
-dashboard; utfyllende regler i [kvoter-2026.md](kvoter-2026.md).
+Sesongdatoer leses fra `data/sesong.json` (endres i admin). Kvotene i
+banneret leses fra `data/kvoter.json` (endres i admin under Kvoter); utfyllende regler i [kvoter-2026.md](kvoter-2026.md).
 
 | Elv | Sesong | Døgnkvote | Sesongkvote |
 |---|---|---|---|

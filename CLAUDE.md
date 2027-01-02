@@ -70,6 +70,7 @@ Detaljer ligger i egne filer — les dem når oppgaven berører temaet:
   (enkeltfnutt-JS for Audna, standard JSON for Otra).
 - Biblioteker: Leaflet.js, Chart.js v4.4.1, jsdom (validering).
 - Sesongdatoer leses fra `data/sesong.json` — ikke hardkod i ZONE_INFO.
+- Kvotene i banneret leses fra `data/kvoter.json` (admin → Kvoter) — ikke hardkod i HTML-en.
 
 ## Analysekonvensjoner
 
@@ -193,7 +194,7 @@ grep -oE 'v[0-9]+\.[0-9]{3}' <fil>
   `jsdom_smoke.js`.
 - `data/` — genererte JSON-filer dashboardene henter i runtime: `vannforing_{elv}.json`,
   `nedbor_{elv}.json`, `photos_{elv}.json`, `videoer_{elv}.json`,
-  `senterlinje_{elv}.geojson`, pluss felles `config.json`, `sesong.json`, `soner.json`,
+  `senterlinje_{elv}.geojson`, pluss felles `config.json`, `sesong.json`, `kvoter.json`, `soner.json`,
   `desinfisering.json` (poster for alle elver, nøkkel per elv under `elver`),
   `statistikk.json`, `nyheter.json`.
   **Merk:** Audna bruker de usuffikserte `data/vannforing.json` og `data/nedbor.json`

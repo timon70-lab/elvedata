@@ -22,7 +22,7 @@
 - [ ] **NVE-stasjon** (ID + navn)
   Verifiser at stasjonen faktisk dekker fiskestrekningen — ikke bare nærmeste stasjon oppstrøms/nedstrøms uten reell relevans.
 - [ ] **Kvoteregler for gjeldende sesong**
-  Døgnkvote, sesongkvote, gjenutsetting/65cm-regler. **Sjekk eksplisitt om kvoteformatet avviker fra antall-basert** (Otra har f.eks. kg-basert sesongkvote i stedet for antall laks) — scoringslogikken må tåle dette, anta ikke samme format som forrige elv.
+  Døgnkvote, sesongkvote, gjenutsetting/65cm-regler. **Sjekk eksplisitt om kvoteformatet avviker fra antall-basert** (Otra har f.eks. kg-basert sesongkvote i stedet for antall laks) — scoringslogikken må tåle dette, anta ikke samme format som forrige elv. Legges inn i `data/kvoter.json` (admin → Kvoter), ikke i HTML-en.
 - [ ] **Sesongdatoer**
   Bekreftet fra Inatur/elveeierlag — varierer per elv og evt. per sone. Ikke antatt fra andre elver.
 

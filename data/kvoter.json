@@ -1,0 +1,73 @@
+{
+  "_meta": {
+    "endret": "2027-01-02",
+    "av": "oppsett",
+    "notat": "Kvotene i banneret i elvekartene. Redigeres i admin under Kvoter. Tekstene er flyttet uendret fra elvekartene 2027-01-02.",
+    "format": {
+      "sesong": "Aarstallet kvotene gjelder for. Vises i banneret.",
+      "bekreftet": "YYYY-MM-DD, sist kontrollert mot kilden. null = dato ikke registrert. Vises bare i admin.",
+      "kilde": "Lenke til reglene, tom streng = ikke registrert. Vises bare i admin.",
+      "linjer": "Linjene i banneret i rekkefolge: etikett (fet skrift, uten kolon) og tekst. Ren tekst, ikke HTML."
+    }
+  },
+  "elver": {
+    "audna": {
+      "sesong": 2026,
+      "bekreftet": null,
+      "kilde": "",
+      "linjer": [
+        { "etikett": "Døgn", "tekst": "1 laks" },
+        { "etikett": "Sesong", "tekst": "3 laks ≥65 cm" },
+        { "etikett": "Gjenutsett", "tekst": "hunnlaks ≥65 cm · maks 3/døgn" }
+      ]
+    },
+    "lygna": {
+      "sesong": 2026,
+      "bekreftet": null,
+      "kilde": "",
+      "linjer": [
+        { "etikett": "Døgn", "tekst": "1 laks" },
+        { "etikett": "Sesong", "tekst": "5 laks" },
+        { "etikett": "Over 65 cm", "tekst": "settes ut" }
+      ]
+    },
+    "mandalselva": {
+      "sesong": 2026,
+      "bekreftet": "2026-09-20",
+      "kilde": "",
+      "linjer": [
+        { "etikett": "Døgn", "tekst": "1 laks" },
+        { "etikett": "Sesong", "tekst": "5 laks (maks 1 ≤ 90 cm)" },
+        { "etikett": "Gjenutsett", "tekst": "all laks over 65 cm må settes ut igjen" }
+      ]
+    },
+    "otra": {
+      "sesong": 2026,
+      "bekreftet": null,
+      "kilde": "",
+      "linjer": [
+        { "etikett": "Døgn", "tekst": "1 laks + 1 sjøørret" },
+        { "etikett": "Sesong", "tekst": "25 kg laks" }
+      ]
+    },
+    "sygna": {
+      "sesong": 2026,
+      "bekreftet": null,
+      "kilde": "",
+      "linjer": [
+        { "etikett": "Døgn", "tekst": "2 fisk (laks/sjøørret)" },
+        { "etikett": "Sesongkvote", "tekst": "ikke fastsatt" }
+      ]
+    },
+    "tovdalselva": {
+      "sesong": 2026,
+      "bekreftet": null,
+      "kilde": "",
+      "linjer": [
+        { "etikett": "Døgn", "tekst": "1 laks / 2 sjøørret" },
+        { "etikett": "Sesong", "tekst": "5 laks (fra 15/8 maks 1 >65 cm)" },
+        { "etikett": "Gjenutsett", "tekst": "all laks >65 cm · maks 2/døgn" }
+      ]
+    }
+  }
+}

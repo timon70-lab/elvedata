@@ -14,6 +14,7 @@ kjenne til.
 |---|---|---|---|
 | `config.json` | Admin-panelet | Manuelt | Dashbordene bruker innebygget fallback |
 | `sesong.json` | Admin-panelet | Manuelt | Sesongrad og kartmarkører mangler datoer |
+| `kvoter.json` | Admin-panelet | Manuelt | Banneret i elvekartene sier at kvotene ikke er tilgjengelige |
 | `vannforing.json` (Audna) | `nve_cache.yml` | Hver time | Live-vannføring vises ikke |
 | `vannforing_<elv>.json` (øvrige fem) | `nve_cache.yml` | Hver time | Samme |
 | `nedbor.json` (Audna) | `nve_cache.yml` | Hver time | Fiskemelding skjules stille |
@@ -88,6 +89,27 @@ arves ikke elvas tillegg. Alt redigeres i admin under Soneavvik. Fila har også 
 
 `sparkline` styrer skaleringen av vannføringsgrafen i banneret — `normal` er referansenivå,
 `max` er toppen av y-aksen.
+
+### `kvoter.json`
+
+```json
+{
+  "_meta": { "endret": "2027-01-02", "av": "admin", "notat": "...", "format": { ... } },
+  "elver": {
+    "otra": {
+      "sesong": 2026, "bekreftet": null, "kilde": "",
+      "linjer": [
+        { "etikett": "Døgn", "tekst": "1 laks + 1 sjøørret" },
+        { "etikett": "Sesong", "tekst": "25 kg laks" }
+      ]
+    }
+  }
+}
+```
+
+Kvotene i banneret i de seks elvekartene (`fetchKvoter()`/`tegnKvoter()`). `linjer` vises i rekkefølge
+som ren tekst, ikke HTML, og `sesong` vises som «Kvotene gjelder: sesongen 2026». `bekreftet`
+(`YYYY-MM-DD` eller `null`) og `kilde` vises bare i admin. Redigeres i admin under Kvoter.
 
 ### `nyheter.json`
 

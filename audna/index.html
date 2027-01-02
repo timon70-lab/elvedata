@@ -545,10 +545,7 @@ table.rd-tbl tr.big td.w { color:#9b2c2c; }
   <div class="flow-row"><span class="live-dot"></span><span class="flow-num" id="audnaFlow">…</span><span class="flow-unit">m³/s</span><span class="trend-badge" id="trendBadge" style="font-size:1.2rem;margin-left:6px;"></span><span class="trend-label" id="trendLabel" style="font-size:0.6rem;color:#94a3b8;margin-left:2px;align-self:center;"></span></div>
   <div class="station-lbl">Gaupefossen · 23.8.0<span class="flow-status" id="audnaStatus"></span></div>
   <svg id="sparkSvg" role="img" aria-label="Vannføring siste 7 døgn"></svg>
-  <div class="quota-box">
-    <div class="quota-item"><strong>Døgn:</strong> 1 laks</div>
-    <div class="quota-item"><strong>Sesong:</strong> 3 laks ≥65 cm</div>
-    <div class="quota-item"><strong>Gjenutsett:</strong> hunnlaks ≥65 cm · maks 3/døgn</div>
+  <div class="quota-box" id="kvoteBoks">
     <div class="quota-item" id="sesongBanner" style="display:none"></div>
   </div>
   <div class="fiskemelding" id="fiskemelding">
@@ -751,6 +748,7 @@ const SENTERLINJE_URL = '../data/senterlinje_audna.geojson'; // midtlinja, bruke
 const STEDER_URL = '../data/steder_audna.json'; // kortsalg og parkering som egne punkter
 const HENDELSER_URL = '../data/hendelser_audna.json'; // midlertidige hendelser/advarsler (utropstegn)
 const SESONG_URL = '../data/sesong.json';
+const KVOTER_URL = '../data/kvoter.json';
 const SESONG_ELV = 'audna';
 
 // Sesongtekst hentes fra data/sesong.json (skrevet av admin/index.html).
@@ -772,6 +770,42 @@ async function fetchSesong() {
   tegnSesongBanner();
   try { update(); } catch (e) { /* kartet er ikke klart ennå - update() kjøres uansett ved init */ }
   if (activeZone) showZoneInfo(activeZone, false);
+}
+
+// Kvotene i banneret hentes fra data/kvoter.json (redigeres i admin under Kvoter).
+// Ingen hardkodet fallback: kan fila ikke leses, sier banneret fra i stedet for
+// aa vise kvoter som kan vaere utdaterte.
+async function fetchKvoter() {
+  let k = null;
+  try {
+    const res = await fetch(KVOTER_URL, { cache: 'no-cache' });
+    if (res.ok) {
+      const j = await res.json();
+      k = (j && j.elver && j.elver[SESONG_ELV]) || null;
+    }
+  } catch (e) {
+    k = null;
+  }
+  tegnKvoter(k);
+}
+
+function tegnKvoter(k) {
+  const boks = document.getElementById('kvoteBoks');
+  const foer = document.getElementById('sesongBanner');
+  if (!boks || !foer) return;
+  boks.querySelectorAll('.kvote-linje').forEach(x => x.remove());
+  const linjer = (k && Array.isArray(k.linjer) ? k.linjer : []).filter(l => l && l.etikett && l.tekst);
+  const ut = linjer.map(l => [l.etikett, l.tekst]);
+  if (!ut.length) ut.push(['Kvoter', 'ikke tilgjengelig nå \u2013 sjekk reglene hos elveeierlaget']);
+  else if (k.sesong) ut.push(['Kvotene gjelder', 'sesongen ' + k.sesong]);
+  ut.forEach(([etikett, tekst]) => {
+    const d = document.createElement('div');
+    d.className = 'quota-item kvote-linje';
+    const b = document.createElement('strong');
+    b.textContent = etikett + ':';
+    d.append(b, ' ' + tekst);
+    boks.insertBefore(d, foer);
+  });
 }
 
 function sesongFmt(md) {
@@ -4013,6 +4047,7 @@ document.getElementById('totalScoreBox').innerHTML =
 fetchNVE().then(() => update());
 fetchNedbor();
 fetchSesong();
+fetchKvoter();
 fetchSoner();
 fetchPhotos();
 fetchVideos();
@@ -4077,7 +4112,7 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 </div>
 
 <div style="width:100%; max-width:480px; text-align:center; padding:16px 0 24px; font-size:0.65rem; color:#94a3b8;">
-  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.188</span><br>
+  © 2026 Per Lasse Brønstad · Alle rettigheter forbeholdt <span style="opacity:.35">· v1.189</span><br>
   <span style="font-size:0.6rem;">Data: NVE HydAPI · OpenStreetMap · Kartverket · Esri · Inatur.no</span><br>
   <a href="../vilkar/" style="font-size:0.6rem; color:#94a3b8;">Vilkår for bruk</a>
 </div>
